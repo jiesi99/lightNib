@@ -6,7 +6,8 @@
     <PlatformTarget>x64</PlatformTarget>
     <AssemblyName>LightNib</AssemblyName>
     <RootNamespace>LightNib</RootNamespace>
-    <Version>0.3.10</Version>
+    <Version>1.0.00</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <Product>LightNib</Product>
     <Description>輕巧的 Windows 純文字編輯器</Description>
@@ -30,6 +31,12 @@
     <RemoveDir Directories="$(OutDir)runtimes\win-x86;$(OutDir)runtimes\win-arm64" />
     <Delete Files="$(OutDir)Scintilla.NET.xml" />
   </Target>
+  <!-- tools 資料夾是另一個獨立程式（LightNibTheme），不要編進 LightNib.exe -->
+  <ItemGroup>
+    <Compile Remove="tools\**" />
+    <EmbeddedResource Remove="tools\**" />
+    <None Remove="tools\**" />
+  </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="themes\*.ini" LogicalName="Themes.%(Filename)%(Extension)" />
     <EmbeddedResource Include="lang\*.ini" LogicalName="Lang.%(Filename)%(Extension)" />

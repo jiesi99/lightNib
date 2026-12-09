@@ -13,6 +13,10 @@
   <a href="https://github.com/jiesi99/lightNib/releases/latest"><b>⬇ Download the latest release / 下載最新版</b></a>
 </p>
 
+<p align="center">
+  <a href="https://ko-fi.com/lightnib"><img src="https://img.shields.io/badge/Ko--fi-Support%20LightNib-FF5E5B?logo=ko-fi&logoColor=white" alt="Support LightNib on Ko-fi"></a>
+</p>
+
 <!-- Screenshot: add screenshots/main.png, then uncomment the line below. -->
 <!-- <p align="center"><img src="screenshots/main.png" width="800" alt="LightNib screenshot"></p> -->
 
@@ -75,6 +79,12 @@ The program is in `bin\Release\`. The first build downloads [Scintilla5.NET](htt
 | `icon/` | App icon sources |
 | `tools/LightNibTheme/` | Theme editor tool |
 
+## Support
+
+LightNib is free and always will be: no ads, no paid edition, no nag screens. If it's useful to you, you can buy me a coffee on **[Ko-fi](https://ko-fi.com/lightnib)**. It helps me keep improving it. Inside the app, the button is at the bottom of **Settings → User guide** (F1).
+
+<a href="https://ko-fi.com/lightnib"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a>
+
 ## License
 
 [GPL-3.0](LICENSE). The editor component Scintilla5.NET is MIT-licensed.
@@ -102,5 +112,7 @@ Changelog: [CHANGELOG.md](CHANGELOG.md)
 **下載**：到 [Releases](https://github.com/jiesi99/lightNib/releases/latest) 下載 zip，解壓縮後執行。需要 Windows 10 / 11 64 位元。
 
 **自己編譯**：安裝 .NET SDK 8 以上或 Visual Studio 2022，在原始碼資料夾執行 `dotnet build -c Release`，程式在 `bin\Release\`。詳見 [編譯說明.md](編譯說明.md)。
+
+**贊助**：LightNib 永遠免費，沒有廣告、沒有付費版、不會跳出提醒。如果覺得好用，歡迎到 **[Ko-fi](https://ko-fi.com/lightnib)** 請我喝杯咖啡，支持後續開發。程式裡的贊助按鈕在「設置 → 使用說明」（F1）視窗左下角。
 
 **授權**：[GPL-3.0](LICENSE)。每版修改紀錄見 [CHANGELOG.md](CHANGELOG.md)。

@@ -10,7 +10,12 @@ namespace LightNib
         {
             get
             {
-                var v = Assembly.GetExecutingAssembly().GetName().Version;
+                // 顯示 csproj 裡寫的版號原文（例如 1.0.00），組件版號會把 00 變成 0
+                var asm = Assembly.GetExecutingAssembly();
+                var info = (AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(asm, typeof(AssemblyInformationalVersionAttribute));
+                if (info != null && !string.IsNullOrWhiteSpace(info.InformationalVersion))
+                    return "v" + info.InformationalVersion.Split('+')[0];
+                var v = asm.GetName().Version;
                 return "v" + v.Major + "." + v.Minor + "." + v.Build;
             }
         }

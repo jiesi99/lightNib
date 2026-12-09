@@ -58,6 +58,21 @@ namespace LightNib
             close.FlatAppearance.BorderColor = DarkTheme.Border;
             close.FlatAppearance.MouseOverBackColor = DarkTheme.Hover;
             bottom.Controls.Add(close);
+
+            // 贊助按鈕：放在左下角，只在使用說明裡出現，不主動跳出
+            var support = new Button
+            {
+                Text = L.T("Help.SupportButton"), Dock = DockStyle.Left, AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(10, 0, 10, 0),
+                FlatStyle = FlatStyle.Flat, BackColor = DarkTheme.Panel, ForeColor = KofiColor,
+                Cursor = Cursors.Hand, Font = new Font(uiFace, 10f, FontStyle.Bold), TabStop = true,
+            };
+            support.FlatAppearance.BorderColor = KofiColor;
+            support.FlatAppearance.MouseOverBackColor = DarkTheme.Hover;
+            support.Click += (s, e) => OpenSupportPage(this);
+            new ToolTip().SetToolTip(support, L.T("Help.SupportTip"));
+            bottom.Padding = new Padding(20, 12, 20, 12);
+            bottom.Controls.Add(support);
             AcceptButton = close;
             CancelButton = close;
 
@@ -69,6 +84,23 @@ namespace LightNib
             box.ScrollToCaret();
             Shown += (s, e) => close.Focus();
             DarkTheme.ApplyControl(box);
+        }
+
+        public const string SupportUrl = "https://ko-fi.com/lightnib";
+        static readonly Color KofiColor = Color.FromArgb(0xFF, 0x5E, 0x5B);
+
+        /// <summary>用預設瀏覽器開啟 Ko-fi 贊助頁；打不開就顯示網址讓使用者自己複製。</summary>
+        public static void OpenSupportPage(IWin32Window owner)
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(SupportUrl) { UseShellExecute = true });
+            }
+            catch
+            {
+                try { Clipboard.SetText(SupportUrl); } catch { }
+                MessageBox.Show(owner, L.F("Help.SupportFail", SupportUrl), "LightNib", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
         }
 
         protected override void OnHandleCreated(EventArgs e)
@@ -178,6 +210,10 @@ namespace LightNib
             Key("Ctrl+Z / Ctrl+Y", L.T("Help.KUndoRedo"));
             Key("Ctrl+,", L.Plain("Menu.Preferences"));
             Key("F1", L.T("Help.KHelp"));
+
+            Head(L.T("Help.H14"));
+            Para(L.T("Help.Support1"));
+            Para(L.T("Help.Support2"));
         }
 
         void Title(string s) => Append(s + "\n", titleFont, DarkTheme.TitleText, 0, 6);
