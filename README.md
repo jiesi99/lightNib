@@ -77,7 +77,7 @@ The program is in `bin\Release\`. The first build downloads [Scintilla5.NET](htt
 
 ## License
 
-[AGPL-3.0](LICENSE). The editor component Scintilla5.NET is MIT-licensed.
+[GPL-3.0](LICENSE). The editor component Scintilla5.NET is MIT-licensed.
 
 Changelog: [CHANGELOG.md](CHANGELOG.md)
 
@@ -103,4 +103,4 @@ Changelog: [CHANGELOG.md](CHANGELOG.md)
 
 **自己編譯**：安裝 .NET SDK 8 以上或 Visual Studio 2022，在原始碼資料夾執行 `dotnet build -c Release`，程式在 `bin\Release\`。詳見 [編譯說明.md](編譯說明.md)。
 
-**授權**：[AGPL-3.0](LICENSE)。每版修改紀錄見 [CHANGELOG.md](CHANGELOG.md)。
+**授權**：[GPL-3.0](LICENSE)。每版修改紀錄見 [CHANGELOG.md](CHANGELOG.md)。
