@@ -255,6 +255,7 @@ namespace LightNib
             set.DropDownItems.Add(lang);
             set.DropDownItems.Add(new ToolStripSeparator());
             set.DropDownItems.Add(Item(L.T("Menu.Help"), Keys.F1, (s, e) => { using (var h = new HelpDialog()) h.ShowDialog(this); }));
+            set.DropDownItems.Add(Item(L.T("Menu.About"), Keys.None, (s, e) => { using (var a = new AboutDialog()) a.ShowDialog(this); }));
 
             m.Items.AddRange(new ToolStripItem[] { file, edit, view, set });
 

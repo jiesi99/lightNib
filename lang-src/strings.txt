@@ -60,6 +60,7 @@ Menu.OpenThemesFolder§開啟主題資料夾§打开主题文件夹§Open themes
 Menu.Language§語言§语言§Language§言語§언어§Sprache§Langue
 Menu.OpenLangFolder§開啟語言資料夾§打开语言文件夹§Open language folder§言語フォルダーを開く§언어 폴더 열기§Sprachordner öffnen§Ouvrir le dossier des langues
 Menu.Help§使用說明§使用说明§User guide§使い方§사용 설명서§Anleitung§Guide d'utilisation
+Menu.About§關於 LightNib…§关于 LightNib…§About LightNib…§LightNib について…§LightNib 정보…§Über LightNib…§À propos de LightNib…
 Toolbar.Close§關閉§关闭§Close§閉じる§닫기§Schließen§Fermer
 Toolbar.CloseTip§關閉目前檔案（Ctrl+W）§关闭当前文件（Ctrl+W）§Close the current file (Ctrl+W)§現在のファイルを閉じる（Ctrl+W）§현재 파일 닫기 (Ctrl+W)§Aktuelle Datei schließen (Strg+W)§Fermer le fichier actuel (Ctrl+W)
 Toolbar.Bookmark§☆ 書籤§☆ 书签§☆ Bookmark§☆ ブックマーク§☆ 북마크§☆ Lesezeichen§☆ Signet
@@ -236,3 +237,7 @@ Help.Support2§點下方的「♥ 在 Ko-fi 贊助」按鈕，會用預設瀏覽
 Help.SupportButton§♥ 在 Ko-fi 贊助§♥ 在 Ko-fi 赞助§♥ Support on Ko-fi§♥ Ko-fi で応援§♥ Ko-fi에서 후원§♥ Auf Ko-fi unterstützen§♥ Soutenir sur Ko-fi
 Help.SupportTip§用瀏覽器開啟 ko-fi.com/lightnib§用浏览器打开 ko-fi.com/lightnib§Open ko-fi.com/lightnib in your browser§ブラウザーで ko-fi.com/lightnib を開く§브라우저에서 ko-fi.com/lightnib 열기§ko-fi.com/lightnib im Browser öffnen§Ouvrir ko-fi.com/lightnib dans le navigateur
 Help.SupportFail§無法開啟瀏覽器。請自行前往：{0}§无法打开浏览器。请自行访问：{0}§Couldn't open the browser. Please visit: {0}§ブラウザーを開けませんでした。次のアドレスにアクセスしてください：{0}§브라우저를 열 수 없습니다. 다음 주소로 접속해 주세요: {0}§Browser konnte nicht geöffnet werden. Bitte besuchen Sie: {0}§Impossible d'ouvrir le navigateur. Rendez-vous sur : {0}
+About.Version§版本 {0}§版本 {0}§Version {0}§バージョン {0}§버전 {0}§Version {0}§Version {0}
+About.Desc§輕巧、免安裝的 Windows 純文字編輯器。§轻巧、免安装的 Windows 纯文本编辑器。§A lightweight, portable plain-text editor for Windows.§軽くてインストール不要な Windows 用テキストエディター。§가볍고 설치가 필요 없는 Windows용 텍스트 편집기.§Ein leichter, portabler Texteditor für Windows.§Un éditeur de texte brut léger et portable pour Windows.
+About.License§自由開源軟體，以 GPL-3.0 授權發布。編輯元件 Scintilla5.NET 採 MIT 授權。§自由开源软件，以 GPL-3.0 授权发布。编辑组件 Scintilla5.NET 采用 MIT 授权。§Free, open-source software under the GPL-3.0. The editor component Scintilla5.NET is MIT-licensed.§GPL-3.0 で公開されている自由なオープンソースソフトウェアです。編集コンポーネント Scintilla5.NET は MIT ライセンスです。§GPL-3.0으로 배포되는 자유 오픈 소스 소프트웨어입니다. 편집 구성 요소 Scintilla5.NET은 MIT 라이선스입니다.§Freie Open-Source-Software unter der GPL-3.0. Die Editorkomponente Scintilla5.NET steht unter der MIT-Lizenz.§Logiciel libre et open source sous licence GPL-3.0. Le composant d'édition Scintilla5.NET est sous licence MIT.
+About.SupportText§如果 LightNib 對你有幫助，歡迎到 Ko-fi 請作者喝杯咖啡 ☕§如果 LightNib 对你有帮助，欢迎到 Ko-fi 请作者喝杯咖啡 ☕§If LightNib helps you, you can buy the author a coffee on Ko-fi ☕§LightNib が役に立ったら、Ko-fi で作者にコーヒーをおごってください ☕§LightNib이 도움이 되었다면 Ko-fi에서 개발자에게 커피 한 잔 사 주세요 ☕§Wenn LightNib Ihnen hilft, spendieren Sie dem Autor gern einen Kaffee auf Ko-fi ☕§Si LightNib vous est utile, offrez un café à l'auteur sur Ko-fi ☕

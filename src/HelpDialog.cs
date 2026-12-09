@@ -59,20 +59,9 @@ namespace LightNib
             close.FlatAppearance.MouseOverBackColor = DarkTheme.Hover;
             bottom.Controls.Add(close);
 
-            // 贊助按鈕：放在左下角，只在使用說明裡出現，不主動跳出
-            var support = new Button
-            {
-                Text = L.T("Help.SupportButton"), Dock = DockStyle.Left, AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(10, 0, 10, 0),
-                FlatStyle = FlatStyle.Flat, BackColor = DarkTheme.Panel, ForeColor = KofiColor,
-                Cursor = Cursors.Hand, Font = new Font(uiFace, 10f, FontStyle.Bold), TabStop = true,
-            };
-            support.FlatAppearance.BorderColor = KofiColor;
-            support.FlatAppearance.MouseOverBackColor = DarkTheme.Hover;
-            support.Click += (s, e) => OpenSupportPage(this);
-            new ToolTip().SetToolTip(support, L.T("Help.SupportTip"));
+            // 贊助按鈕：放在左下角，只在使用說明與關於視窗裡出現，不主動跳出
             bottom.Padding = new Padding(20, 12, 20, 12);
-            bottom.Controls.Add(support);
+            bottom.Controls.Add(MakeSupportButton(this, uiFace));
             AcceptButton = close;
             CancelButton = close;
 
@@ -87,20 +76,26 @@ namespace LightNib
         }
 
         public const string SupportUrl = "https://ko-fi.com/lightnib";
-        static readonly Color KofiColor = Color.FromArgb(0xFF, 0x5E, 0x5B);
+        static readonly Color KofiColor = Color.FromArgb(0xFF, 0x82, 0x33);
+        internal static string UiFace => uiFace;
 
-        /// <summary>用預設瀏覽器開啟 Ko-fi 贊助頁；打不開就顯示網址讓使用者自己複製。</summary>
-        public static void OpenSupportPage(IWin32Window owner)
+        /// <summary>做一個靠左的「♥ 在 Ko-fi 贊助」按鈕（使用說明、關於視窗共用）。</summary>
+        internal static Button MakeSupportButton(Form owner, string face)
         {
-            try
+            var b = new Button
             {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(SupportUrl) { UseShellExecute = true });
-            }
-            catch
-            {
-                try { Clipboard.SetText(SupportUrl); } catch { }
-                MessageBox.Show(owner, L.F("Help.SupportFail", SupportUrl), "LightNib", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
+                Text = L.T("Help.SupportButton"), Dock = DockStyle.Left, AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(10, 0, 10, 0),
+                FlatStyle = FlatStyle.Flat, BackColor = DarkTheme.Panel, ForeColor = KofiColor,
+                Cursor = Cursors.Hand, Font = new Font(face, 10f, FontStyle.Bold), TabStop = true,
+            };
+            b.FlatAppearance.BorderColor = KofiColor;
+            b.FlatAppearance.MouseOverBackColor = DarkTheme.Hover;
+            b.Click += (s, e) => AboutDialog.OpenUrl(SupportUrl);
+            var tip = new ToolTip();
+            tip.SetToolTip(b, L.T("Help.SupportTip"));
+            owner.Disposed += (s, e) => tip.Dispose();
+            return b;
         }
 
         protected override void OnHandleCreated(EventArgs e)

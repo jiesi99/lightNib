@@ -81,7 +81,7 @@ The program is in `bin\Release\`. The first build downloads [Scintilla5.NET](htt
 
 ## Support
 
-LightNib is free and always will be: no ads, no paid edition, no nag screens. If it's useful to you, you can buy me a coffee on **[Ko-fi](https://ko-fi.com/lightnib)**. It helps me keep improving it. Inside the app, the button is at the bottom of **Settings → User guide** (F1).
+LightNib is free and always will be: no ads, no paid edition, no nag screens. If it's useful to you, you can buy me a coffee on **[Ko-fi](https://ko-fi.com/lightnib)**. It helps me keep improving it. Inside the app, the button is in **Settings → About LightNib** and at the bottom of **Settings → User guide** (F1).
 
 <a href="https://ko-fi.com/lightnib"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a>
 
@@ -113,6 +113,6 @@ Changelog: [CHANGELOG.md](CHANGELOG.md)
 
 **自己編譯**：安裝 .NET SDK 8 以上或 Visual Studio 2022，在原始碼資料夾執行 `dotnet build -c Release`，程式在 `bin\Release\`。詳見 [編譯說明.md](編譯說明.md)。
 
-**贊助**：LightNib 永遠免費，沒有廣告、沒有付費版、不會跳出提醒。如果覺得好用，歡迎到 **[Ko-fi](https://ko-fi.com/lightnib)** 請我喝杯咖啡，支持後續開發。程式裡的贊助按鈕在「設置 → 使用說明」（F1）視窗左下角。
+**贊助**：LightNib 永遠免費，沒有廣告、沒有付費版、不會跳出提醒。如果覺得好用，歡迎到 **[Ko-fi](https://ko-fi.com/lightnib)** 請我喝杯咖啡，支持後續開發。程式裡的贊助按鈕在「設置 → 關於 LightNib」和「設置 → 使用說明」（F1）視窗左下角。
 
 **授權**：[GPL-3.0](LICENSE)。每版修改紀錄見 [CHANGELOG.md](CHANGELOG.md)。
