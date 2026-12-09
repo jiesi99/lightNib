@@ -78,9 +78,11 @@ namespace LightNib
             AddRow(grid, "", Hint(L.T("Adv.AutoPairHint")));
 
             // 更新預設檔案
-            var langBtn = SmallButton(L.T("Adv.UpdateLang"), (s, e) => UpdateFiles("Lang.", L.Dir, "Msg.ConfirmUpdateLang"));
-            var themeBtn = SmallButton(L.T("Adv.UpdateTheme"), (s, e) => UpdateFiles("Themes.", ThemeManager.Dir, "Msg.ConfirmUpdateTheme"));
-            AddRow(grid, L.T("Adv.UpdateFiles"), Row(langBtn, themeBtn));
+            var langBtn = SmallButton(L.T("Adv.UpdateLang"), (s, e) => UpdateFiles("Lang.", L.Dir, "Msg.ConfirmUpdateLang", true));
+            var themeBtn = SmallButton(L.T("Adv.UpdateTheme"), (s, e) => UpdateFiles("Themes.", ThemeManager.Dir, "Msg.ConfirmUpdateTheme", true));
+            // 小幫手：只更新內建的符號盤、表情盤；詞語盤是使用者自己的資料，不在 exe 裡，不會被覆蓋。下次開啟小幫手就套用，不用重新啟動
+            var helperBtn = SmallButton(L.T("Adv.UpdateHelpers"), (s, e) => UpdateFiles(HelperData.ResourcePrefix, HelperData.Dir, "Msg.ConfirmUpdateHelpers", false));
+            AddRow(grid, L.T("Adv.UpdateFiles"), Row(langBtn, themeBtn, helperBtn));
             AddRow(grid, "", Hint(L.T("Adv.UpdateHint")));
 
             var ok = DialogButton(L.T("Common.OK"), DialogResult.OK);
@@ -106,7 +108,7 @@ namespace LightNib
         /// 用 exe 內建的檔案覆蓋資料夾裡同名的檔案（資源名稱「前綴＋檔名」）。
         /// 只覆蓋內建的那幾個，使用者自己新增的檔案不動。覆蓋前先列出檔名、提醒備份。
         /// </summary>
-        void UpdateFiles(string prefix, string dir, string confirmKey)
+        void UpdateFiles(string prefix, string dir, string confirmKey, bool needsRestart)
         {
             var asm = Assembly.GetExecutingAssembly();
             var names = asm.GetManifestResourceNames()
@@ -133,7 +135,7 @@ namespace LightNib
                 }
                 catch { failed.Add(file); }
             }
-            if (done > 0) FilesUpdated = true;
+            if (done > 0 && needsRestart) FilesUpdated = true;
             string msg = L.F("Msg.UpdateDone", done);
             if (failed.Count > 0) msg += "\n\n" + L.F("Msg.UpdateFailed", string.Join("\n", failed.Select(f => "  " + f)));
             MessageBox.Show(this, msg, Text, MessageBoxButtons.OK, failed.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);

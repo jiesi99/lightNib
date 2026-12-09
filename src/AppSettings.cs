@@ -48,6 +48,9 @@ namespace LightNib
         public int SidebarWidth = 220;
         public string SidebarTab = "open";   // open / folder / recent / bookmarks
 
+        // 小幫手視窗：x,y,寬,高,分頁
+        public string HelperSymbols = "", HelperEmoji = "", HelperPhrases = "";
+
         // 舊版（v0.0.2 以前）只記一個檔案，現在改存在 session.ini；讀進來只為了轉移
         public string LastFile = "";
 
@@ -94,6 +97,9 @@ namespace LightNib
             s.SidebarVisible = GetBool(d, "SidebarVisible", s.SidebarVisible);
             s.SidebarWidth = (int)GetFloat(d, "SidebarWidth", s.SidebarWidth, 120, 800);
             s.SidebarTab = Get(d, "SidebarTab", s.SidebarTab).ToLowerInvariant();
+            s.HelperSymbols = Get(d, "HelperSymbols", "");
+            s.HelperEmoji = Get(d, "HelperEmoji", "");
+            s.HelperPhrases = Get(d, "HelperPhrases", "");
 
             var b = Get(d, "WindowBounds", "").Split(',');
             if (b.Length == 4 && int.TryParse(b[0], out var x) && int.TryParse(b[1], out var y)
@@ -146,6 +152,10 @@ namespace LightNib
             sb.AppendLine("SidebarVisible=" + (SidebarVisible ? "true" : "false"));
             sb.AppendLine("SidebarWidth=" + SidebarWidth);
             sb.AppendLine("SidebarTab=" + SidebarTab);
+            sb.AppendLine("; 小幫手視窗的位置、大小與分頁（x,y,寬,高,分頁）");
+            sb.AppendLine("HelperSymbols=" + HelperSymbols);
+            sb.AppendLine("HelperEmoji=" + HelperEmoji);
+            sb.AppendLine("HelperPhrases=" + HelperPhrases);
             try { TextFile.WriteAllTextAtomic(FilePath, sb.ToString(), new UTF8Encoding(false)); }
             catch { /* 程式資料夾唯讀時不影響使用 */ }
         }

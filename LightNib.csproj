@@ -6,7 +6,7 @@
     <PlatformTarget>x64</PlatformTarget>
     <AssemblyName>LightNib</AssemblyName>
     <RootNamespace>LightNib</RootNamespace>
-    <Version>1.0.01</Version>
+    <Version>1.0.10</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <Product>LightNib</Product>
@@ -40,6 +40,8 @@
   <ItemGroup>
     <EmbeddedResource Include="themes\*.ini" LogicalName="Themes.%(Filename)%(Extension)" />
     <EmbeddedResource Include="app.ico" LogicalName="AppIcon.ico" />
+    <EmbeddedResource Include="icon\about-logo.png" LogicalName="AboutLogo.png" />
+    <EmbeddedResource Include="helpers\*.ini" LogicalName="Helpers.%(Filename)%(Extension)" />
     <EmbeddedResource Include="lang\*.ini" LogicalName="Lang.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

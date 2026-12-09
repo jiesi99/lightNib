@@ -50,6 +50,7 @@
 **Look & language**
 - 6 built-in themes (Dark, Light, Midnight, Forest Whisper, Ocean Breeze, Sweet Pink); themes are simple `.ini` files you can edit
 - 7 UI languages: 正體中文, 简体中文, English, 日本語, 한국어, Deutsch, Français
+- Helpers: Symbols (Ctrl+Shift+1), Emoji (Ctrl+Shift+2) and your own Phrases (Ctrl+Shift+3) — small floating windows that insert at the cursor without stealing focus; contents are editable `.ini` files in the `Helpers` folder
 - Font, size, line spacing and text color in Preferences (Ctrl+,), with live preview
 
 ## Requirements
@@ -76,6 +77,8 @@ The program is in `bin\Release\`. The first build downloads [Scintilla5.NET](htt
 | `themes/` | Built-in themes, embedded into the exe |
 | `lang/` | Built-in UI languages, embedded into the exe |
 | `lang-src/` | Translation table `strings.txt` and generator `gen_lang.py` |
+| `helpers/` | Built-in Symbols / Emoji helper files, embedded into the exe |
+| `helpers-src/` | Generator `gen_helpers.py` for the helper files |
 | `icon/` | App icon sources |
 | `tools/LightNibTheme/` | Theme editor tool |
 
@@ -108,6 +111,7 @@ Changelog: [CHANGELOG.md](CHANGELOG.md)
 - 搜尋／取代列、仿 VS Code 的複製行／移動行／多游標、自動縮排、自動成對字元（支援注音輸入）
 - 中文雙擊選詞（遇空白、標點、括號、引號就停，可自訂）
 - 6 個內建主題、7 種介面語言
+- 小幫手：符號盤、表情盤、詞語盤（Ctrl+Shift+1／2／3），浮動小視窗點一下就插入到游標位置，不搶焦點；內容是 Helpers 資料夾裡可編輯的 .ini 檔
 
 **下載**：到 [Releases](https://github.com/jiesi99/lightNib/releases/latest) 下載 zip，解壓縮後執行。需要 Windows 10 / 11 64 位元。
 

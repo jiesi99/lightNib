@@ -237,6 +237,23 @@ namespace LightNib
             view.DropDownItems.Add(Item(L.T("Menu.ZoomOut"), L.T("Menu.ZoomWheel"), (s, e) => editor.ZoomOut()));
             view.DropDownItems.Add(Item(L.T("Menu.ZoomReset"), Keys.Control | Keys.D0, (s, e) => editor.Zoom = 0));
 
+            // 小幫手：符號盤、表情盤、詞語盤（同時間只開一個，再按一次同一熱鍵關閉）
+            var helpers = new ToolStripMenuItem(L.T("Menu.Helpers"));
+            helpers.DropDownItems.Add(Item(HelperWindow.Title(HelperKind.Symbols), Keys.Control | Keys.Shift | Keys.D1, (s, e) => ToggleHelper(HelperKind.Symbols)));
+            helpers.DropDownItems.Add(Item(HelperWindow.Title(HelperKind.Emoji), Keys.Control | Keys.Shift | Keys.D2, (s, e) => ToggleHelper(HelperKind.Emoji)));
+            helpers.DropDownItems.Add(Item(HelperWindow.Title(HelperKind.Phrases), Keys.Control | Keys.Shift | Keys.D3, (s, e) => ToggleHelper(HelperKind.Phrases)));
+            helpers.DropDownItems.Add(new ToolStripSeparator());
+            helpers.DropDownItems.Add(Item(L.T("Menu.OpenHelpersFolder"), Keys.None, (s, e) =>
+            {
+                try { Directory.CreateDirectory(HelperData.Dir); } catch { }
+                OpenFolder(HelperData.Dir);
+            }));
+            helpers.DropDownOpening += (s, e) =>
+            {
+                for (int i = 0; i < 3; i++)
+                    if (helpers.DropDownItems[i] is ToolStripMenuItem mi) mi.Checked = helper != null && !helper.IsDisposed && (int)helper.Kind == i;
+            };
+
             var set = new ToolStripMenuItem(L.T("Menu.Settings"));
             set.DropDownItems.Add(Item(L.T("Menu.Preferences"), Keys.Control | Keys.Oemcomma, (s, e) => ShowSettings()));
             set.DropDownItems.Add(Item(L.T("Menu.Advanced"), Keys.None, (s, e) => ShowAdvanced()));
@@ -257,7 +274,7 @@ namespace LightNib
             set.DropDownItems.Add(Item(L.T("Menu.Help"), Keys.F1, (s, e) => { using (var h = new HelpDialog()) h.ShowDialog(this); }));
             set.DropDownItems.Add(Item(L.T("Menu.About"), Keys.None, (s, e) => { using (var a = new AboutDialog()) a.ShowDialog(this); }));
 
-            m.Items.AddRange(new ToolStripItem[] { file, edit, view, set });
+            m.Items.AddRange(new ToolStripItem[] { file, edit, view, helpers, set });
 
             // 右側工具列：搜尋、取代、書籤（靠右的項目，先加的在最右邊）
             m.Items.Add(ToolButton(L.T("Toolbar.Close"), L.T("Toolbar.CloseTip"), (s, e) => CloseDoc(active)));
@@ -353,6 +370,9 @@ namespace LightNib
             if (keys != Keys.None) { it.ShortcutKeys = keys; it.ShowShortcutKeys = true; }
             if (keys == (Keys.Control | Keys.D0)) it.ShortcutKeyDisplayString = "Ctrl+0";
             if (keys == (Keys.Control | Keys.Oemcomma)) it.ShortcutKeyDisplayString = "Ctrl+,";
+            if (keys == (Keys.Control | Keys.Shift | Keys.D1)) it.ShortcutKeyDisplayString = "Ctrl+Shift+1";
+            if (keys == (Keys.Control | Keys.Shift | Keys.D2)) it.ShortcutKeyDisplayString = "Ctrl+Shift+2";
+            if (keys == (Keys.Control | Keys.Shift | Keys.D3)) it.ShortcutKeyDisplayString = "Ctrl+Shift+3";
             return it;
         }
 
@@ -462,6 +482,72 @@ namespace LightNib
                 sidebar.FallbackFolder = settings.ResolvedDefaultFolder;
                 settings.Save();
             }
+        }
+
+        // ───────────── 小幫手 ─────────────
+
+        HelperWindow helper;
+
+        /// <summary>開啟小幫手；同一個已經開著就關閉，開著別的就換成這個。</summary>
+        void ToggleHelper(HelperKind kind)
+        {
+            if (helper != null && !helper.IsDisposed)
+            {
+                var old = helper.Kind;
+                helper.Close();
+                helper = null;
+                if (old == kind) { ActivateEditor(); return; }
+            }
+            string state = kind == HelperKind.Symbols ? settings.HelperSymbols : kind == HelperKind.Emoji ? settings.HelperEmoji : settings.HelperPhrases;
+            helper = new HelperWindow(kind, state, settings.FontName, InsertFromHelper, st =>
+            {
+                if (kind == HelperKind.Symbols) settings.HelperSymbols = st;
+                else if (kind == HelperKind.Emoji) settings.HelperEmoji = st;
+                else settings.HelperPhrases = st;
+            }, keys => BeginInvoke((Action)(() =>
+            {
+                ToggleHelper(keys == (Keys.Control | Keys.Shift | Keys.D1) ? HelperKind.Symbols
+                           : keys == (Keys.Control | Keys.Shift | Keys.D2) ? HelperKind.Emoji : HelperKind.Phrases);
+            })));
+            helper.FormClosed += (s, e) => { if (s == helper) helper = null; };
+            helper.Show(this);
+        }
+
+        /// <summary>小幫手點選的項目插入到游標位置（有選取文字就取代）。換行轉成這個檔案的換行格式。</summary>
+        void InsertFromHelper(string text)
+        {
+            if (string.IsNullOrEmpty(text) || active == null || editor.ReadOnly) return;
+            string eol = editor.EolMode == Eol.CrLf ? "\r\n" : editor.EolMode == Eol.Cr ? "\r" : "\n";
+            text = text.Replace("\r\n", "\n").Replace("\r", "\n").Replace("\n", eol);
+            if (IsBracketPair(text))
+            {
+                // 成對括號：游標放在中間；有選取文字時把它括起來
+                int start = editor.SelectionStart, end = editor.SelectionEnd;
+                string sel = editor.SelectedText;
+                editor.ReplaceSelection(text[0] + sel + text[1]);
+                if (sel.Length > 0) editor.SetSelection(start + 1 + sel.Length, start + 1);
+                else editor.SetEmptySelection(start + 1);
+            }
+            else editor.ReplaceSelection(text);
+            editor.ScrollCaret();
+            ActivateEditor();
+        }
+
+        const string BracketPairs = "「」『』【】〔〕〈〉《》（）［］｛｝〖〗〘〙“”‘’«»‹›⟨⟩⌈⌉⌊⌋()[]{}<>";
+
+        static bool IsBracketPair(string t)
+        {
+            if (t.Length != 2) return false;
+            for (int i = 0; i + 1 < BracketPairs.Length; i += 2)
+                if (BracketPairs[i] == t[0] && BracketPairs[i + 1] == t[1]) return true;
+            return false;
+        }
+
+        /// <summary>焦點交回編輯區（使用者可能點過小幫手的標題列，讓它變成作用中的視窗）。</summary>
+        void ActivateEditor()
+        {
+            if (Form.ActiveForm != this) Activate();
+            if (!editor.Focused && !findBar.ContainsFocus) editor.Focus();
         }
 
         void ShowAdvanced()
@@ -1358,6 +1444,7 @@ namespace LightNib
             Backup.PurgeHistory();
             backupTimer.Stop();
             diskTimer.Stop();
+            if (helper != null && !helper.IsDisposed) helper.Close();   // 記下小幫手的位置
             settings.WindowMaximized = WindowState == FormWindowState.Maximized;
             settings.WindowBounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
             settings.SidebarWidth = sidebar.Width;

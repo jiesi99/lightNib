@@ -29,6 +29,7 @@ namespace LightNib
                 var st = AppSettings.Load();
                 try { L.Init(string.IsNullOrWhiteSpace(st.Language) ? L.DetectSystem() : st.Language); } catch { }
                 ThemeManager.Init(st.Theme);
+                HelperData.EnsureBuiltIns();
             }
             catch { }
             DarkTheme.EnableAppDarkMode();

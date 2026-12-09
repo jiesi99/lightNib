@@ -21,18 +21,18 @@ namespace LightNib
             FormBorderStyle = FormBorderStyle.FixedDialog;
             BackColor = DarkTheme.Back;
             ForeColor = DarkTheme.Text;
-            ClientSize = new Size(460, 470);
+            ClientSize = new Size(460, 490);
             KeyPreview = true;
 
             logo = LoadLogo();
             var pic = new PictureBox
             {
-                Image = logo, SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(96, 96),
-                Location = new Point((ClientSize.Width - 96) / 2, 24), BackColor = Color.Transparent,
+                Image = logo, SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(120, 120),
+                Location = new Point((ClientSize.Width - 120) / 2, 20), BackColor = Color.Transparent,
             };
             Controls.Add(pic);
 
-            int y = 132;
+            int y = 152;
             y = AddLabel(L.T("Help.Title"), new Font(face, 16f, FontStyle.Bold), DarkTheme.TitleText, y) + 2;
             y = AddLabel(L.F("About.Version", Program.Version), new Font(face, 10f), DarkTheme.DimText, y) + 10;
             y = AddLabel(L.T("About.Desc"), new Font(face, 10f), DarkTheme.Text, y) + 14;
@@ -84,9 +84,10 @@ namespace LightNib
         {
             try
             {
-                using (var st = typeof(AboutDialog).Assembly.GetManifestResourceStream("AppIcon.ico"))
-                using (var ico = new Icon(st, new Size(256, 256)))
-                    return ico.ToBitmap();
+                // 關於頁用完整細節的大圖示（工作列、視窗角落用的是簡化過的小圖示）
+                using (var st = typeof(AboutDialog).Assembly.GetManifestResourceStream("AboutLogo.png"))
+                using (var img = Image.FromStream(st))
+                    return new Bitmap(img);
             }
             catch
             {
