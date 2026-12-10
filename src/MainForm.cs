@@ -519,8 +519,17 @@ namespace LightNib
                 BeginInvoke((Action)(() => ToggleHelper(k.Value)));
                 return true;
             });
-            helper.FormClosed += (s, e) => { if (s == helper) helper = null; };
+            helper.FormClosed += (s, e) =>
+            {
+                if (s == helper) helper = null;
+                // 關掉小幫手後把它用過的記憶體還給系統（Scintilla、Emoji 字型的快取）
+                BeginInvoke((Action)TrimMemory);
+            };
             helper.Show(this);
+            // 排版時產生的暫存資料，顯示完一會兒再釋放（不拖慢開啟）
+            var t = new Timer { Interval = 1500 };
+            t.Tick += (s, e) => { t.Dispose(); TrimMemory(); };
+            t.Start();
         }
 
         /// <summary>小幫手點選的項目插入到游標位置（有選取文字就取代）。換行轉成這個檔案的換行格式。</summary>
