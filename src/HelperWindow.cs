@@ -57,7 +57,7 @@ namespace LightNib
             tabs.RightClicked += OnTabRightClick;
 
             grid = new HelperGrid(kind, kind == HelperKind.Emoji ? "Segoe UI Emoji" : fontName) { Dock = DockStyle.Fill };
-            if (kind != HelperKind.Phrases) grid.ItemClicked += i => Insert(i);   // 詞語盒用右鍵選單插入
+            grid.ItemClicked += i => Insert(i);
             grid.ItemRightClicked += OnItemRightClick;
             grid.HoverChanged += OnHover;
 
@@ -611,16 +611,38 @@ namespace LightNib
             Relayout(true);
         }
 
+        bool inRelayout, relayoutPending;
+
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
-            if (kind != HelperKind.Phrases) Relayout(false);
+            if (kind == HelperKind.Phrases) return;
+            // 換內容時捲軸出現／消失也會觸發 Resize；這時正在設定文字，不能再改文件（Scintilla 會忽略，畫面變成空白），
+            // 所以等目前的排版做完再重排一次
+            if (inRelayout)
+            {
+                if (!relayoutPending && IsHandleCreated)
+                {
+                    relayoutPending = true;
+                    BeginInvoke((Action)(() => { relayoutPending = false; Relayout(false); }));
+                }
+                return;
+            }
+            Relayout(false);
         }
 
         /// <summary>依視窗寬度重新排版。force = 內容換了；否則只有欄數改變時才重排。</summary>
         void Relayout(bool force)
         {
             if (!IsHandleCreated && !force) return;
+            if (inRelayout) return;
+            inRelayout = true;
+            try { DoRelayout(force); }
+            finally { inRelayout = false; }
+        }
+
+        void DoRelayout(bool force)
+        {
             var sb = new StringBuilder();
             var newStarts = new List<int>();
             var newEnds = new List<int>();
@@ -646,7 +668,8 @@ namespace LightNib
                 double space = Math.Max(1, Measure(new string(' ', 100)) / 100.0);
                 int em = Math.Max(8, Measure("W"));
                 int widest = em;
-                foreach (var it in items) widest = Math.Max(widest, Math.Min(em * 3, Measure(it)));
+                var widths = new int[items.Count];
+                for (int i = 0; i < items.Count; i++) { widths[i] = Math.Min(em * 3, Measure(items[i])); widest = Math.Max(widest, widths[i]); }
                 int want = widest + Math.Max(12, widest / 2);
                 int tab = Math.Max(1, Math.Min(250, (int)Math.Ceiling(want / space)));
                 double cell = tab * space;
@@ -658,6 +681,10 @@ namespace LightNib
                 for (int i = 0; i < items.Count; i++)
                 {
                     newStarts.Add(bytes);
+                    // 前面補空白讓項目在格子中間：反白框、可點的範圍都是整格，項目在正中央
+                    int pad = (int)Math.Floor((cell - widths[i]) / 2 / space);
+                    while (pad > 0 && pad * space + widths[i] > cell - 3) pad--;
+                    if (pad > 0) Add(new string(' ', pad));
                     Add(items[i]);
                     Add("\t");
                     newEnds.Add(bytes);
@@ -721,6 +748,8 @@ namespace LightNib
         {
             base.OnMouseMove(e);
             SetHover(ItemAt(e.Location));
+            // Scintilla 處理滑鼠移動時會自己把游標設回箭頭，這裡再改成手指
+            Cursor.Current = hover >= 0 ? Cursors.Hand : Cursors.Default;
         }
 
         protected override void OnMouseLeave(EventArgs e)
@@ -760,12 +789,16 @@ namespace LightNib
                 case WM_SETCURSOR:
                     if (((int)(long)m.LParam & 0xFFFF) == 1)   // HTCLIENT：內容區自己決定游標；捲軸照常
                     {
-                        bool onItem = kind != HelperKind.Phrases && ItemAt(PointToClient(Cursor.Position)) >= 0;
+                        bool onItem = ItemAt(PointToClient(Cursor.Position)) >= 0;
                         Cursor.Current = onItem ? Cursors.Hand : Cursors.Default;
                         m.Result = (IntPtr)1;
                         return;
                     }
                     break;
+                case 0x0200:   // WM_MOUSEMOVE：先讓 Scintilla 處理，再把游標改成手指（它會設回箭頭）
+                    base.WndProc(ref m);
+                    if (hover >= 0) Cursor.Current = Cursors.Hand;
+                    return;
                 case WM_MOUSEWHEEL:
                     if ((((int)(long)m.WParam) & 0x0008) != 0) return;   // Ctrl＋滾輪不縮放
                     break;
