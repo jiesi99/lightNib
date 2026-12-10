@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 using ScintillaNET;
@@ -10,7 +11,7 @@ using ScintillaNET;
 namespace LightNib
 {
     /// <summary>
-    /// 小幫手視窗（符號盤、表情盤、詞語盤共用）。
+    /// 小幫手視窗（符號盒、Emoji 盒、詞語盒共用）。
     /// 不搶焦點：點選內容區時視窗不會被啟用，游標一直留在編輯區，可以連續插入、直接繼續打字。
     /// 視窗可以拖到主程式外面；同時間只有一個（由 MainForm 管理）。
     /// </summary>
@@ -20,16 +21,18 @@ namespace LightNib
 
         readonly Action<string> insert;
         readonly Action<string> saveState;
-        readonly Action<Keys> hotkey;
+        readonly Func<Keys, bool> hotkey;
         readonly List<HelperPage> pages;
         readonly HelperTabs tabs;
         readonly HelperGrid grid;
         readonly Label info;
         int page;
+        bool loaded;
 
         const int WM_MOUSEACTIVATE = 0x0021, MA_NOACTIVATE = 3, HTCLIENT = 1;
+        const int GridHeight = 300;   // 項目區的預設高度（分頁列幾列都一樣）
 
-        public HelperWindow(HelperKind kind, string state, string fontName, Action<string> insert, Action<string> saveState, Action<Keys> hotkey)
+        public HelperWindow(HelperKind kind, string state, string fontName, Action<string> insert, Action<string> saveState, Func<Keys, bool> hotkey)
         {
             Kind = kind;
             this.insert = insert;
@@ -45,21 +48,20 @@ namespace LightNib
             BackColor = DarkTheme.Panel;
             ForeColor = DarkTheme.Text;
             StartPosition = FormStartPosition.Manual;
-            MinimumSize = new Size(220, 180);
-            Size = new Size(kind == HelperKind.Phrases ? 340 : 380, 340);
+            MinimumSize = new Size(240, 200);
 
             var face = SystemFonts.MessageBoxFont.FontFamily.Name;
-            tabs = new HelperTabs { Dock = DockStyle.Top, Font = new Font(face, 9f) };
+            tabs = new HelperTabs { Dock = DockStyle.Top, Font = new Font(face, 9.5f) };
             tabs.SetPages(pages.Select(p => p.Name));
             tabs.Selected += i => ShowPage(i);
             tabs.RightClicked += OnTabRightClick;
 
             grid = new HelperGrid(kind, kind == HelperKind.Emoji ? "Segoe UI Emoji" : fontName) { Dock = DockStyle.Fill };
-            grid.ItemClicked += i => Insert(i);
+            if (kind != HelperKind.Phrases) grid.ItemClicked += i => Insert(i);   // 詞語盒用右鍵選單插入
             grid.ItemRightClicked += OnItemRightClick;
             grid.HoverChanged += OnHover;
 
-            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 28, BackColor = DarkTheme.Panel, Padding = new Padding(8, 0, 4, 0) };
+            var bottom = new Panel { Dock = DockStyle.Bottom, Height = 32, BackColor = DarkTheme.Panel, Padding = new Padding(8, 0, 6, 0) };
             info = new Label
             {
                 Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = DarkTheme.DimText,
@@ -69,8 +71,14 @@ namespace LightNib
             if (kind == HelperKind.Phrases)
             {
                 // 讓一般使用者看得到怎麼新增；修改、刪除在右鍵選單
-                bottom.Controls.Add(LinkButton(L.T("Helper.AddPage"), (s, e) => AddPage()));
-                bottom.Controls.Add(LinkButton(L.T("Helper.AddPhrase"), (s, e) => AddPhrase()));
+                var buttons = new FlowLayoutPanel
+                {
+                    Dock = DockStyle.Right, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false,
+                    FlowDirection = FlowDirection.LeftToRight, BackColor = DarkTheme.Panel, Padding = new Padding(0, 4, 0, 0),
+                };
+                buttons.Controls.Add(new HelperButton(L.T("Helper.AddPage"), new Font(face, 9f), (s, e) => AddPage()));
+                buttons.Controls.Add(new HelperButton(L.T("Helper.AddPhrase"), new Font(face, 9f), (s, e) => AddPhrase()));
+                bottom.Controls.Add(buttons);
             }
             ResetInfo();
 
@@ -80,8 +88,15 @@ namespace LightNib
             Controls.Add(tabs);
             Controls.Add(bottom);
 
+            // 預設大小：分頁列每列 7 個（中文）；項目區高度固定
+            int width = Math.Min(640, Math.Max(360, tabs.PreferredRowWidth + 24));
+            ClientSize = new Size(width, tabs.MeasureHeight(width) + 1 + GridHeight + bottom.Height);
+
+            // 分頁列變成幾列，視窗就跟著加高或減少，項目區的高度不變
+            tabs.RowsHeightChanged += delta => { if (loaded && WindowState == FormWindowState.Normal) Height += delta; };
+
             RestoreState(state);
-            Load += (s, e) => ShowPage(page);
+            Load += (s, e) => { loaded = true; ShowPage(page); };
         }
 
         public static string Title(HelperKind k)
@@ -111,11 +126,7 @@ namespace LightNib
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if (keyData == Keys.Escape) { Close(); return true; }
-            if (keyData == (Keys.Control | Keys.Shift | Keys.D1) || keyData == (Keys.Control | Keys.Shift | Keys.D2) || keyData == (Keys.Control | Keys.Shift | Keys.D3))
-            {
-                hotkey?.Invoke(keyData);
-                return true;
-            }
+            if (hotkey != null && hotkey(keyData)) return true;
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
@@ -179,7 +190,7 @@ namespace LightNib
                 info.ForeColor = DarkTheme.Text;
                 return;
             }
-            // 符號、表情：顯示項目和它的 Unicode 編碼
+            // 符號、Emoji：顯示項目和它的 Unicode 編碼
             var codes = new StringBuilder();
             for (int i = 0; i < item.Length; i++)
             {
@@ -229,6 +240,7 @@ namespace LightNib
                 }
                 menu.Items.Add(new ToolStripMenuItem(L.T("Helper.AddPhrase"), null, (s, e) => AddPhrase()));
             }
+            if (menu.Items.Count == 0) { menu.Dispose(); return; }
             ShowMenu(menu);
         }
 
@@ -256,7 +268,7 @@ namespace LightNib
             menu.Show(Cursor.Position);
         }
 
-        // ───────────── 詞語盤的編輯 ─────────────
+        // ───────────── 詞語盒的編輯 ─────────────
 
         void AddPhrase()
         {
@@ -292,7 +304,7 @@ namespace LightNib
 
         void AddPage()
         {
-            string name = InputDialog.Ask(this, L.T("Helper.AddPage"), L.T("Helper.PageName"), L.F("Helper.NewPageName", pages.Count + 1), false);
+            string name = InputDialog.Ask(this, L.T("Helper.AddPageTitle"), L.T("Helper.PageName"), L.F("Helper.NewPageName", pages.Count + 1), false);
             if (string.IsNullOrWhiteSpace(name)) return;
             pages.Add(new HelperPage { Name = name.Trim() });
             page = pages.Count - 1;
@@ -339,37 +351,61 @@ namespace LightNib
             ShowPage(page);
             grid.FirstVisibleLine = keep;
         }
+    }
 
-        Label LinkButton(string text, EventHandler onClick)
+    /// <summary>有邊框的小按鈕（詞語盒下方的「新增詞語」「新增分頁」）。不會取得焦點。</summary>
+    internal sealed class HelperButton : Control
+    {
+        bool hover;
+
+        public HelperButton(string text, Font font, EventHandler onClick)
         {
-            var b = new Label
-            {
-                Text = text, Dock = DockStyle.Right, AutoSize = true, Padding = new Padding(6, 7, 6, 0),
-                ForeColor = DarkTheme.ActiveText, Cursor = Cursors.Hand, Font = new Font(SystemFonts.MessageBoxFont.FontFamily, 9f),
-            };
-            b.MouseEnter += (s, e) => b.BackColor = DarkTheme.Hover;
-            b.MouseLeave += (s, e) => b.BackColor = Color.Transparent;
-            b.Click += onClick;
-            return b;
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
+            SetStyle(ControlStyles.Selectable, false);
+            Text = text;
+            Font = font;
+            Cursor = Cursors.Hand;
+            var sz = TextRenderer.MeasureText(text, font, Size.Empty, TextFormatFlags.NoPrefix);
+            Size = new Size(sz.Width + 16, 24);
+            Margin = new Padding(4, 0, 0, 0);
+            Click += onClick;
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); hover = true; Invalidate(); }
+        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hover = false; Invalidate(); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.Clear(hover ? DarkTheme.Hover : DarkTheme.Panel);
+            using (var pen = new Pen(hover ? DarkTheme.Accent : DarkTheme.Border))
+                g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+            TextRenderer.DrawText(g, Text, Font, ClientRectangle, DarkTheme.ActiveText,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
         }
     }
 
-    /// <summary>小幫手上方的分頁列：分頁多的時候自動換行。點選、右鍵都不會搶焦點。</summary>
+    /// <summary>小幫手上方的分頁列：每列最多 7 個，放不下時自動換行。點選、右鍵都不會搶焦點。</summary>
     internal sealed class HelperTabs : Control
     {
+        public const int MaxPerRow = 7;
+        const int PadX = 12, RowH = 30, TopPad = 3, Gap = 2;
+
         readonly List<string> names = new List<string>();
         readonly List<Rectangle> rects = new List<Rectangle>();
         int hover = -1, selected = -1;
 
         public event Action<int> Selected;
         public event Action<int> RightClicked;
+        /// <summary>分頁列的高度改變了（參數是改變量），視窗用來保持項目區高度不變。</summary>
+        public event Action<int> RowsHeightChanged;
 
         public HelperTabs()
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
             SetStyle(ControlStyles.Selectable, false);
             BackColor = DarkTheme.Panel;
-            Height = 30;
+            Height = RowH + TopPad + 2;
         }
 
         public int SelectedIndex
@@ -383,6 +419,41 @@ namespace LightNib
             names.Clear();
             names.AddRange(list);
             Relayout();
+        }
+
+        int TabWidth(string n) => TextRenderer.MeasureText(n, Font, Size.Empty, TextFormatFlags.NoPrefix).Width + PadX * 2;
+
+        /// <summary>每列放 7 個時，最寬那一列需要的寬度（用來決定視窗的預設寬度）。</summary>
+        public int PreferredRowWidth
+        {
+            get
+            {
+                int best = 0;
+                for (int i = 0; i < names.Count; i += MaxPerRow)
+                {
+                    int w = 8;
+                    for (int j = i; j < Math.Min(names.Count, i + MaxPerRow); j++) w += TabWidth(names[j]) + Gap;
+                    best = Math.Max(best, w);
+                }
+                return best;
+            }
+        }
+
+        /// <summary>在指定寬度下，分頁列需要的高度。</summary>
+        public int MeasureHeight(int width) => DoLayout(width, null);
+
+        int DoLayout(int width, List<Rectangle> output)
+        {
+            int x = 4, y = TopPad, inRow = 0, w = Math.Max(60, width - 4);
+            foreach (var n in names)
+            {
+                int tw = TabWidth(n);
+                if (inRow > 0 && (inRow >= MaxPerRow || x + tw > w)) { x = 4; y += RowH; inRow = 0; }
+                output?.Add(new Rectangle(x, y, tw, RowH));
+                x += tw + Gap;
+                inRow++;
+            }
+            return y + RowH + 2;
         }
 
         protected override void OnResize(EventArgs e)
@@ -400,17 +471,13 @@ namespace LightNib
         void Relayout()
         {
             rects.Clear();
-            const int padX = 10, rowH = 28, top = 2;
-            int x = 4, y = top, w = Math.Max(60, ClientSize.Width - 4);
-            foreach (var n in names)
+            int h = DoLayout(ClientSize.Width, rects);
+            if (Height != h)
             {
-                int tw = TextRenderer.MeasureText(n, Font, Size.Empty, TextFormatFlags.NoPrefix).Width + padX * 2;
-                if (x > 4 && x + tw > w) { x = 4; y += rowH; }
-                rects.Add(new Rectangle(x, y, tw, rowH));
-                x += tw + 2;
+                int delta = h - Height;
+                Height = h;
+                RowsHeightChanged?.Invoke(delta);
             }
-            int h = (rects.Count == 0 ? rowH : rects[rects.Count - 1].Bottom) + 2;
-            if (Height != h) Height = h;
             Invalidate();
         }
 
@@ -461,7 +528,9 @@ namespace LightNib
 
     /// <summary>
     /// 小幫手的項目區：用唯讀的 Scintilla 顯示（DirectWrite，所以 emoji 是彩色的，與編輯區一致）。
-    /// 符號、表情排成格子（每格寬度相同，用 Tab 對齊）；詞語一行一個。
+    /// 符號、Emoji 排成格子（每格寬度相同，用 Tab 對齊）；詞語一行一個。
+    /// 滑鼠判斷全部用 Scintilla 原生的「位元組位置」與實際畫面座標計算，不經過字元換算，
+    /// 所以 emoji（兩個 UTF-16 字元、組合序列）和一般符號都準確。
     /// 滑鼠按鍵自己處理：不會選取文字、不會取得焦點。
     /// </summary>
     internal sealed class HelperGrid : Scintilla
@@ -470,12 +539,20 @@ namespace LightNib
         const int WM_RBUTTONDOWN = 0x0204, WM_RBUTTONUP = 0x0205, WM_RBUTTONDBLCLK = 0x0206;
         const int WM_MBUTTONDOWN = 0x0207, WM_MBUTTONUP = 0x0208;
         const int WM_SETCURSOR = 0x0020, WM_MOUSEWHEEL = 0x020A, WM_MOUSEACTIVATE = 0x0021, MA_NOACTIVATE = 3;
+
+        const int SCI_GOTOPOS = 2025, SCI_POSITIONFROMPOINT = 2022, SCI_LINEFROMPOSITION = 2166, SCI_POSITIONFROMLINE = 2167;
+        const int SCI_POINTXFROMPOSITION = 2164, SCI_POINTYFROMPOSITION = 2165, SCI_TEXTHEIGHT = 2279, SCI_GETLINECOUNT = 2154;
+        const int SCI_SETINDICATORCURRENT = 2500, SCI_INDICATORFILLRANGE = 2504, SCI_INDICATORCLEARRANGE = 2505, SCI_GETLENGTH = 2006;
+        const int SCI_SETXOFFSET = 2397, SCI_SETFIRSTVISIBLELINE = 2613, SCI_SETTABWIDTH = 2036, SCI_TEXTWIDTH = 2276;
+        const int SCI_SETSCROLLWIDTH = 2274, SCI_GETLINEENDPOSITION = 2136;
         const int HoverIndicator = 8;
 
         readonly HelperKind kind;
         List<string> items = new List<string>();
+        // 每個項目在文件中的位元組位置（Scintilla 原生單位）；end 含後面的 Tab，反白時剛好是一整格
         readonly List<int> starts = new List<int>();
         readonly List<int> ends = new List<int>();
+        readonly List<int> lineOf = new List<int>();
         int hover = -1, columns = -1;
 
         public event Action<int> ItemClicked;
@@ -503,18 +580,9 @@ namespace LightNib
             ScrollWidthTracking = false;
             ViewWhitespace = WhitespaceMode.Invisible;
             UsePopup(false);
-            if (kind == HelperKind.Phrases)
-            {
-                WrapMode = WrapMode.Word;
-                ExtraAscent = 4;
-                ExtraDescent = 4;
-            }
-            else
-            {
-                WrapMode = WrapMode.None;
-                ExtraAscent = 3;
-                ExtraDescent = 3;
-            }
+            WrapMode = kind == HelperKind.Phrases ? WrapMode.Word : WrapMode.None;
+            ExtraAscent = kind == HelperKind.Phrases ? 4 : 3;
+            ExtraDescent = kind == HelperKind.Phrases ? 4 : 3;
             var ind = Indicators[HoverIndicator];
             ind.Style = IndicatorStyle.FullBox;
             ind.ForeColor = DarkTheme.Accent;
@@ -525,11 +593,21 @@ namespace LightNib
             HandleCreated += (s, e) => DarkTheme.ApplyControl(this);
         }
 
+        IntPtr Msg(int msg, long w = 0, long l = 0) => DirectMessage(msg, new IntPtr(w), new IntPtr(l));
+
+        /// <summary>量文字寬度（像素）。用原生訊息、UTF-8 位元組，避免字元換算的問題。</summary>
+        int Measure(string text)
+        {
+            var bytes = Encoding.UTF8.GetBytes(text + "\0");
+            var h = GCHandle.Alloc(bytes, GCHandleType.Pinned);
+            try { return (int)DirectMessage(SCI_TEXTWIDTH, new IntPtr(Style.Default), h.AddrOfPinnedObject()); }
+            finally { h.Free(); }
+        }
+
         public void SetItems(List<string> list)
         {
             items = list ?? new List<string>();
             columns = -1;
-            hover = -1;
             Relayout(true);
         }
 
@@ -544,67 +622,98 @@ namespace LightNib
         {
             if (!IsHandleCreated && !force) return;
             var sb = new StringBuilder();
-            starts.Clear();
-            ends.Clear();
+            var newStarts = new List<int>();
+            var newEnds = new List<int>();
+            var newLines = new List<int>();
+            int bytes = 0, line = 0;
+            void Add(string s) { sb.Append(s); bytes += Encoding.UTF8.GetByteCount(s); }
+
             if (kind == HelperKind.Phrases)
             {
                 for (int i = 0; i < items.Count; i++)
                 {
-                    starts.Add(sb.Length);
-                    sb.Append(items[i].Replace("\r\n", "\n").Replace("\r", "\n").Replace("\n", " ↵ "));
-                    ends.Add(sb.Length);
-                    if (i < items.Count - 1) sb.Append('\n');
+                    newStarts.Add(bytes);
+                    Add(items[i].Replace("\r\n", "\n").Replace("\r", "\n").Replace("\n", " ↵ "));
+                    newEnds.Add(bytes);
+                    newLines.Add(i);
+                    if (i < items.Count - 1) Add("\n");
                 }
             }
             else
             {
-                // 每格寬度：這一頁最寬的項目再加一點留白；格寬取空白寬度的整數倍，Tab 才會剛好對齊
-                // 空白寬度可能有小數（DirectWrite），量 100 個再平均，避免欄數算多了最後一欄被切掉
-                double space = Math.Max(1, TextWidth(Style.Default, new string(' ', 100)) / 100.0);
-                int widest = TextWidth(Style.Default, "W");
-                foreach (var it in items) widest = Math.Max(widest, TextWidth(Style.Default, it));
-                int want = widest + Math.Max(10, widest / 2);
-                int tab = Math.Max(1, (int)Math.Ceiling(want / space));
+                // 每格寬度：這一頁最寬的項目再加一點留白（上限是字寬的 3 倍，避免少數特別寬的字把格子撐大）。
+                // 格寬取空白寬度的整數倍，Tab 才會剛好對齊；空白寬度可能有小數，量 100 個再平均。
+                double space = Math.Max(1, Measure(new string(' ', 100)) / 100.0);
+                int em = Math.Max(8, Measure("W"));
+                int widest = em;
+                foreach (var it in items) widest = Math.Max(widest, Math.Min(em * 3, Measure(it)));
+                int want = widest + Math.Max(12, widest / 2);
+                int tab = Math.Max(1, Math.Min(250, (int)Math.Ceiling(want / space)));
                 double cell = tab * space;
-                int avail = ClientSize.Width - 8 - SystemInformation.VerticalScrollBarWidth;
+                int avail = ClientSize.Width - 10 - SystemInformation.VerticalScrollBarWidth;
                 int cols = Math.Max(1, (int)(avail / cell));
                 if (!force && cols == columns) return;
                 columns = cols;
-                TabWidth = tab;
+                Msg(SCI_SETTABWIDTH, tab);
                 for (int i = 0; i < items.Count; i++)
                 {
-                    starts.Add(sb.Length);
-                    sb.Append(items[i]);
-                    sb.Append('\t');
-                    ends.Add(sb.Length);
-                    if ((i + 1) % cols == 0 && i < items.Count - 1) sb.Append('\n');
+                    newStarts.Add(bytes);
+                    Add(items[i]);
+                    Add("\t");
+                    newEnds.Add(bytes);
+                    newLines.Add(line);
+                    if ((i + 1) % cols == 0 && i < items.Count - 1) { Add("\n"); line++; }
                 }
             }
+            starts.Clear(); starts.AddRange(newStarts);
+            ends.Clear(); ends.AddRange(newEnds);
+            lineOf.Clear(); lineOf.AddRange(newLines);
             int first = FirstVisibleLine;
             ReadOnly = false;
             Text = sb.ToString();
             ReadOnly = true;
             EmptyUndoBuffer();
-            FirstVisibleLine = force ? 0 : first;
+            Msg(SCI_GOTOPOS, 0);
+            Msg(SCI_SETXOFFSET, 0);
+            Msg(SCI_SETSCROLLWIDTH, 1);
+            Msg(SCI_SETFIRSTVISIBLELINE, force ? 0 : first);
             hover = -1;
+            HoverChanged?.Invoke(-1);
         }
 
+        /// <summary>滑鼠位置對應的項目：先找出在哪一行（含上下範圍檢查），再用每個項目實際畫出的 X 座標找出在哪一格。</summary>
         int ItemAt(Point p)
         {
-            int pos = CharPositionFromPointClose(p.X, p.Y);
-            if (pos < 0) return -1;
+            if (items.Count == 0 || p.X < 0 || p.Y < 0 || p.X >= ClientSize.Width || p.Y >= ClientSize.Height) return -1;
+            int pos = (int)Msg(SCI_POSITIONFROMPOINT, p.X, p.Y);
+            int line = (int)Msg(SCI_LINEFROMPOSITION, pos);
+            if (line < 0 || line >= (int)Msg(SCI_GETLINECOUNT)) return -1;
+            int lineStart = (int)Msg(SCI_POSITIONFROMLINE, line);
+            int lineEnd = (int)Msg(SCI_GETLINEENDPOSITION, line);
+            int top = (int)Msg(SCI_POINTYFROMPOSITION, 0, lineStart);
+            // 自動換行時一個項目可能佔好幾列畫面，底部用這一行最後一個位置的 Y 再加一列高
+            int bottom = (int)Msg(SCI_POINTYFROMPOSITION, 0, lineEnd) + (int)Msg(SCI_TEXTHEIGHT, line);
+            if (p.Y < top || p.Y >= bottom) return -1;
+
+            if (kind == HelperKind.Phrases) return line < items.Count ? line : -1;
+
             for (int i = 0; i < starts.Count; i++)
-                if (pos >= starts[i] && pos < Math.Max(ends[i], starts[i] + 1)) return i;
+            {
+                if (lineOf[i] != line) continue;
+                int x0 = (int)Msg(SCI_POINTXFROMPOSITION, 0, starts[i]);
+                int x1 = (int)Msg(SCI_POINTXFROMPOSITION, 0, ends[i]);   // 下一個 Tab 停駐點＝這一格的右邊界
+                if (p.X >= x0 && p.X < x1) return i;
+            }
             return -1;
         }
 
         void SetHover(int i)
         {
             if (i == hover) return;
-            IndicatorCurrent = HoverIndicator;
-            IndicatorClearRange(0, TextLength);
+            Msg(SCI_SETINDICATORCURRENT, HoverIndicator);
+            Msg(SCI_INDICATORCLEARRANGE, 0, (int)Msg(SCI_GETLENGTH));
             hover = i;
-            if (i >= 0 && i < starts.Count) IndicatorFillRange(starts[i], Math.Max(1, ends[i] - starts[i]));
+            if (i >= 0 && i < starts.Count) Msg(SCI_INDICATORFILLRANGE, starts[i], Math.Max(1, ends[i] - starts[i]));
             HoverChanged?.Invoke(i);
         }
 
@@ -631,12 +740,17 @@ namespace LightNib
                 case WM_LBUTTONDBLCLK:
                 {
                     int i = ItemAt(PointFromLParam(m.LParam));
+                    SetHover(i);
                     if (i >= 0) ItemClicked?.Invoke(i);
                     return;
                 }
                 case WM_RBUTTONUP:
-                    ItemRightClicked?.Invoke(ItemAt(PointFromLParam(m.LParam)));
+                {
+                    int i = ItemAt(PointFromLParam(m.LParam));
+                    SetHover(i);
+                    ItemRightClicked?.Invoke(i);
                     return;
+                }
                 case WM_LBUTTONUP:
                 case WM_RBUTTONDOWN:
                 case WM_RBUTTONDBLCLK:
@@ -644,9 +758,14 @@ namespace LightNib
                 case WM_MBUTTONUP:
                     return;
                 case WM_SETCURSOR:
-                    if (hover >= 0) { Cursor.Current = Cursors.Hand; m.Result = (IntPtr)1; return; }
-                    Cursor.Current = Cursors.Default; m.Result = (IntPtr)1;
-                    return;
+                    if (((int)(long)m.LParam & 0xFFFF) == 1)   // HTCLIENT：內容區自己決定游標；捲軸照常
+                    {
+                        bool onItem = kind != HelperKind.Phrases && ItemAt(PointToClient(Cursor.Position)) >= 0;
+                        Cursor.Current = onItem ? Cursors.Hand : Cursors.Default;
+                        m.Result = (IntPtr)1;
+                        return;
+                    }
+                    break;
                 case WM_MOUSEWHEEL:
                     if ((((int)(long)m.WParam) & 0x0008) != 0) return;   // Ctrl＋滾輪不縮放
                     break;

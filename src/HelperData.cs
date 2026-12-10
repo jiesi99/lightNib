@@ -6,7 +6,7 @@ using System.Text;
 
 namespace LightNib
 {
-    /// <summary>小幫手的種類：符號盤、表情盤、詞語盤。</summary>
+    /// <summary>小幫手的種類：符號盒、Emoji 盒、詞語盒。</summary>
     internal enum HelperKind { Symbols, Emoji, Phrases }
 
     /// <summary>小幫手的一個分頁：名稱與項目。</summary>
@@ -55,7 +55,7 @@ namespace LightNib
             catch { }
         }
 
-        /// <summary>讀取一種小幫手的分頁。檔案不在時：內建的從 exe 讀，詞語盤建立預設內容。</summary>
+        /// <summary>讀取一種小幫手的分頁。檔案不在時：內建的從 exe 讀，詞語盒建立預設內容。</summary>
         public static List<HelperPage> Load(HelperKind kind)
         {
             string path = PathOf(kind);
@@ -136,12 +136,12 @@ namespace LightNib
             return id;
         }
 
-        /// <summary>把詞語盤寫回 Phrases.ini。</summary>
+        /// <summary>把詞語盒寫回 Phrases.ini。</summary>
         public static bool SavePhrases(List<HelperPage> pages)
         {
             var sb = new StringBuilder();
-            sb.AppendLine("; LightNib 詞語盤 / Phrases");
-            sb.AppendLine("; 建議在詞語盤視窗裡新增、修改。手動編輯時：[ ] 是分頁，Name= 是分頁名稱，每個 Item= 是一個詞語，\\n 代表換行。");
+            sb.AppendLine("; LightNib 詞語盒 / Phrases");
+            sb.AppendLine("; 建議在詞語盒視窗裡新增、修改。手動編輯時：[ ] 是分頁，Name= 是分頁名稱，每個 Item= 是一個詞語，\\n 代表換行。");
             sb.AppendLine("; Edit these in the Phrases window. [ ] starts a page, Name= is its title, each Item= is one phrase, \\n = new line.");
             int n = 1;
             foreach (var p in pages)

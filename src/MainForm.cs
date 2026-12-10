@@ -237,11 +237,11 @@ namespace LightNib
             view.DropDownItems.Add(Item(L.T("Menu.ZoomOut"), L.T("Menu.ZoomWheel"), (s, e) => editor.ZoomOut()));
             view.DropDownItems.Add(Item(L.T("Menu.ZoomReset"), Keys.Control | Keys.D0, (s, e) => editor.Zoom = 0));
 
-            // 小幫手：符號盤、表情盤、詞語盤（同時間只開一個，再按一次同一熱鍵關閉）
+            // 小幫手：符號盒、Emoji 盒、詞語盒（同時間只開一個，再按一次同一熱鍵關閉）
             var helpers = new ToolStripMenuItem(L.T("Menu.Helpers"));
-            helpers.DropDownItems.Add(Item(HelperWindow.Title(HelperKind.Symbols), Keys.Control | Keys.Shift | Keys.D1, (s, e) => ToggleHelper(HelperKind.Symbols)));
-            helpers.DropDownItems.Add(Item(HelperWindow.Title(HelperKind.Emoji), Keys.Control | Keys.Shift | Keys.D2, (s, e) => ToggleHelper(HelperKind.Emoji)));
-            helpers.DropDownItems.Add(Item(HelperWindow.Title(HelperKind.Phrases), Keys.Control | Keys.Shift | Keys.D3, (s, e) => ToggleHelper(HelperKind.Phrases)));
+            helpers.DropDownItems.Add(Item(HelperWindow.Title(HelperKind.Symbols), Keys.Alt | Keys.D1, (s, e) => ToggleHelper(HelperKind.Symbols)));
+            helpers.DropDownItems.Add(Item(HelperWindow.Title(HelperKind.Emoji), Keys.Alt | Keys.D2, (s, e) => ToggleHelper(HelperKind.Emoji)));
+            helpers.DropDownItems.Add(Item(HelperWindow.Title(HelperKind.Phrases), Keys.Alt | Keys.D3, (s, e) => ToggleHelper(HelperKind.Phrases)));
             helpers.DropDownItems.Add(new ToolStripSeparator());
             helpers.DropDownItems.Add(Item(L.T("Menu.OpenHelpersFolder"), Keys.None, (s, e) =>
             {
@@ -370,9 +370,9 @@ namespace LightNib
             if (keys != Keys.None) { it.ShortcutKeys = keys; it.ShowShortcutKeys = true; }
             if (keys == (Keys.Control | Keys.D0)) it.ShortcutKeyDisplayString = "Ctrl+0";
             if (keys == (Keys.Control | Keys.Oemcomma)) it.ShortcutKeyDisplayString = "Ctrl+,";
-            if (keys == (Keys.Control | Keys.Shift | Keys.D1)) it.ShortcutKeyDisplayString = "Ctrl+Shift+1";
-            if (keys == (Keys.Control | Keys.Shift | Keys.D2)) it.ShortcutKeyDisplayString = "Ctrl+Shift+2";
-            if (keys == (Keys.Control | Keys.Shift | Keys.D3)) it.ShortcutKeyDisplayString = "Ctrl+Shift+3";
+            if (keys == (Keys.Alt | Keys.D1)) it.ShortcutKeyDisplayString = "Alt+1";
+            if (keys == (Keys.Alt | Keys.D2)) it.ShortcutKeyDisplayString = "Alt+2";
+            if (keys == (Keys.Alt | Keys.D3)) it.ShortcutKeyDisplayString = "Alt+3";
             return it;
         }
 
@@ -382,6 +382,12 @@ namespace LightNib
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            // 小幫手不會取得焦點，所以在編輯區按 Esc 也能關閉它（搜尋列、多重選取時 Esc 照原本的用途）
+            if (keyData == Keys.Escape && helper != null && !helper.IsDisposed && editor.Focused && editor.Selections.Count <= 1)
+            {
+                helper.Close();
+                return true;
+            }
             if (keyData == (Keys.Control | Keys.Tab) || keyData == (Keys.Control | Keys.Shift | Keys.Tab))
             {
                 SwitchToPrevious();
@@ -504,11 +510,15 @@ namespace LightNib
                 if (kind == HelperKind.Symbols) settings.HelperSymbols = st;
                 else if (kind == HelperKind.Emoji) settings.HelperEmoji = st;
                 else settings.HelperPhrases = st;
-            }, keys => BeginInvoke((Action)(() =>
+            }, keys =>
             {
-                ToggleHelper(keys == (Keys.Control | Keys.Shift | Keys.D1) ? HelperKind.Symbols
-                           : keys == (Keys.Control | Keys.Shift | Keys.D2) ? HelperKind.Emoji : HelperKind.Phrases);
-            })));
+                // 小幫手是作用中視窗時，熱鍵由它轉過來
+                HelperKind? k = keys == (Keys.Alt | Keys.D1) ? HelperKind.Symbols : keys == (Keys.Alt | Keys.D2) ? HelperKind.Emoji
+                              : keys == (Keys.Alt | Keys.D3) ? HelperKind.Phrases : (HelperKind?)null;
+                if (k == null) return false;
+                BeginInvoke((Action)(() => ToggleHelper(k.Value)));
+                return true;
+            });
             helper.FormClosed += (s, e) => { if (s == helper) helper = null; };
             helper.Show(this);
         }

@@ -80,7 +80,7 @@ namespace LightNib
             // 更新預設檔案
             var langBtn = SmallButton(L.T("Adv.UpdateLang"), (s, e) => UpdateFiles("Lang.", L.Dir, "Msg.ConfirmUpdateLang", true));
             var themeBtn = SmallButton(L.T("Adv.UpdateTheme"), (s, e) => UpdateFiles("Themes.", ThemeManager.Dir, "Msg.ConfirmUpdateTheme", true));
-            // 小幫手：只更新內建的符號盤、表情盤；詞語盤是使用者自己的資料，不在 exe 裡，不會被覆蓋。下次開啟小幫手就套用，不用重新啟動
+            // 小幫手：只更新內建的符號盒、Emoji 盒；詞語盒是使用者自己的資料，不在 exe 裡，不會被覆蓋。下次開啟小幫手就套用，不用重新啟動
             var helperBtn = SmallButton(L.T("Adv.UpdateHelpers"), (s, e) => UpdateFiles(HelperData.ResourcePrefix, HelperData.Dir, "Msg.ConfirmUpdateHelpers", false));
             AddRow(grid, L.T("Adv.UpdateFiles"), Row(langBtn, themeBtn, helperBtn));
             AddRow(grid, "", Hint(L.T("Adv.UpdateHint")));

@@ -4,7 +4,7 @@ using System.Windows.Forms;
 
 namespace LightNib
 {
-    /// <summary>暗色的輸入小視窗（詞語盤新增／修改詞語、分頁命名用）。多行模式可以輸入換行。</summary>
+    /// <summary>暗色的輸入小視窗（詞語盒新增／修改詞語、分頁命名用）。多行模式可以輸入換行。</summary>
     internal sealed class InputDialog : Form
     {
         readonly TextBox box;

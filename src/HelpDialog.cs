@@ -192,7 +192,7 @@ namespace LightNib
 
             Head(L.T("Help.HHelpers"));
             Para(L.T("Help.Helpers1"));
-            Key("Ctrl+Shift+1 / 2 / 3", L.T("Help.HelpersKeys"));
+            Key("Alt+1 / 2 / 3", L.T("Help.HelpersKeys"));
             Bullet(L.T("Help.Helpers2"));
             Bullet(L.T("Help.Helpers3"));
             Bullet(L.T("Help.Helpers4"));
@@ -210,7 +210,7 @@ namespace LightNib
             Key("Alt+↑ / Alt+↓", L.Plain("Menu.MoveLineUp") + " / " + L.Plain("Menu.MoveLineDown"));
             Key("Shift+Alt+↑ / ↓", L.Plain("Menu.CopyLineUp") + " / " + L.Plain("Menu.CopyLineDown"));
             Key("Ctrl+Z / Ctrl+Y", L.T("Help.KUndoRedo"));
-            Key("Ctrl+Shift+1 / 2 / 3", L.T("Help.KHelpers"));
+            Key("Alt+1 / 2 / 3", L.T("Help.KHelpers"));
             Key("Ctrl+,", L.Plain("Menu.Preferences"));
             Key("F1", L.T("Help.KHelp"));
 
