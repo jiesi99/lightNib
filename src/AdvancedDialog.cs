@@ -80,9 +80,11 @@ namespace LightNib
             // 更新預設檔案
             var langBtn = SmallButton(L.T("Adv.UpdateLang"), (s, e) => UpdateFiles("Lang.", L.Dir, "Msg.ConfirmUpdateLang", true));
             var themeBtn = SmallButton(L.T("Adv.UpdateTheme"), (s, e) => UpdateFiles("Themes.", ThemeManager.Dir, "Msg.ConfirmUpdateTheme", true));
-            // 小幫手：只更新內建的符號盒、Emoji 盒；詞語盒是使用者自己的資料，不在 exe 裡，不會被覆蓋。下次開啟小幫手就套用，不用重新啟動
-            var helperBtn = SmallButton(L.T("Adv.UpdateHelpers"), (s, e) => UpdateFiles(HelperData.ResourcePrefix, HelperData.Dir, "Msg.ConfirmUpdateHelpers", false));
-            AddRow(grid, L.T("Adv.UpdateFiles"), Row(langBtn, themeBtn, helperBtn));
+            // 小幫手：符號盒、Emoji 盒分開更新；詞語盒是使用者自己的資料，不在 exe 裡，不會被覆蓋。下次開啟小幫手就套用，不用重新啟動
+            var symBtn = SmallButton(L.T("Adv.UpdateSymbols"), (s, e) => UpdateFiles(HelperData.ResourcePrefix, HelperData.Dir, "Msg.ConfirmUpdateHelpers", false, HelperData.FileName(HelperKind.Symbols)));
+            var emojiBtn = SmallButton(L.T("Adv.UpdateEmoji"), (s, e) => UpdateFiles(HelperData.ResourcePrefix, HelperData.Dir, "Msg.ConfirmUpdateHelpers", false, HelperData.FileName(HelperKind.Emoji)));
+            AddRow(grid, L.T("Adv.UpdateFiles"), Row(langBtn, themeBtn));
+            AddRow(grid, "", Row(symBtn, emojiBtn));
             AddRow(grid, "", Hint(L.T("Adv.UpdateHint")));
 
             var ok = DialogButton(L.T("Common.OK"), DialogResult.OK);
@@ -108,11 +110,12 @@ namespace LightNib
         /// 用 exe 內建的檔案覆蓋資料夾裡同名的檔案（資源名稱「前綴＋檔名」）。
         /// 只覆蓋內建的那幾個，使用者自己新增的檔案不動。覆蓋前先列出檔名、提醒備份。
         /// </summary>
-        void UpdateFiles(string prefix, string dir, string confirmKey, bool needsRestart)
+        void UpdateFiles(string prefix, string dir, string confirmKey, bool needsRestart, string onlyFile = null)
         {
             var asm = Assembly.GetExecutingAssembly();
             var names = asm.GetManifestResourceNames()
                 .Where(r => r.StartsWith(prefix, StringComparison.Ordinal) && r.EndsWith(".ini", StringComparison.OrdinalIgnoreCase))
+                .Where(r => onlyFile == null || string.Equals(r.Substring(prefix.Length), onlyFile, StringComparison.OrdinalIgnoreCase))
                 .OrderBy(r => r, StringComparer.OrdinalIgnoreCase).ToList();
             if (names.Count == 0) return;
             string list = string.Join("\n", names.Select(r => "  " + r.Substring(prefix.Length)));
