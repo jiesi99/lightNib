@@ -546,6 +546,8 @@ namespace LightNib
         const int SCI_SETXOFFSET = 2397, SCI_SETFIRSTVISIBLELINE = 2613, SCI_SETTABWIDTH = 2036, SCI_TEXTWIDTH = 2276;
         const int SCI_SETSCROLLWIDTH = 2274, SCI_GETLINEENDPOSITION = 2136;
         const int HoverIndicator = 8;
+        const int SCI_STARTSTYLING = 2032, SCI_SETSTYLING = 2033;
+        const int PadStyle = 1;   // 置中用的空白用很小的字，一個只有約 1 像素寬，可以補得很準
 
         readonly HelperKind kind;
         List<string> items = new List<string>();
@@ -553,7 +555,8 @@ namespace LightNib
         readonly List<int> starts = new List<int>();
         readonly List<int> ends = new List<int>();
         readonly List<int> lineOf = new List<int>();
-        int hover = -1, columns = -1;
+        int hover = -1, columns = -1, keepFirst;
+        double lastCell;
 
         public event Action<int> ItemClicked;
         public event Action<int> ItemRightClicked;
@@ -571,6 +574,7 @@ namespace LightNib
             st.BackColor = DarkTheme.Back;
             st.ForeColor = DarkTheme.EditorText;
             StyleClearAll();
+            Styles[PadStyle].SizeF = 2f;
             for (int i = 0; i < Margins.Count; i++) Margins[i].Width = 0;
             Margins[1].Type = MarginType.Color;
             Margins[1].BackColor = DarkTheme.Back;
@@ -596,12 +600,50 @@ namespace LightNib
         IntPtr Msg(int msg, long w = 0, long l = 0) => DirectMessage(msg, new IntPtr(w), new IntPtr(l));
 
         /// <summary>量文字寬度（像素）。用原生訊息、UTF-8 位元組，避免字元換算的問題。</summary>
-        int Measure(string text)
+        int Measure(string text, int style = Style.Default)
         {
             var bytes = Encoding.UTF8.GetBytes(text + "\0");
             var h = GCHandle.Alloc(bytes, GCHandleType.Pinned);
-            try { return (int)DirectMessage(SCI_TEXTWIDTH, new IntPtr(Style.Default), h.AddrOfPinnedObject()); }
+            try { return (int)DirectMessage(SCI_TEXTWIDTH, new IntPtr(style), h.AddrOfPinnedObject()); }
             finally { h.Free(); }
+        }
+
+        void SetDocText(string text)
+        {
+            ReadOnly = false;
+            Text = text;
+            ReadOnly = true;
+        }
+
+        /// <summary>
+        /// 每個項目實際畫出來的寬度。符號、Emoji 常由後備字型畫出，用字型量的寬度不準，
+        /// 所以先把項目一行一個放進文件，讀 Scintilla 排好的實際位置。
+        /// </summary>
+        int[] RenderedWidths()
+        {
+            var w = new int[items.Count];
+            if (!IsHandleCreated)
+            {
+                for (int i = 0; i < items.Count; i++) w[i] = Measure(items[i]);
+                return w;
+            }
+            var sb = new StringBuilder();
+            var pos = new int[items.Count + 1];
+            int bytes = 0;
+            for (int i = 0; i < items.Count; i++)
+            {
+                pos[i] = bytes;
+                sb.Append(items[i]).Append('\n');
+                bytes += Encoding.UTF8.GetByteCount(items[i]) + 1;
+            }
+            SetDocText(sb.ToString());
+            for (int i = 0; i < items.Count; i++)
+            {
+                int a = (int)Msg(SCI_POINTXFROMPOSITION, 0, pos[i]);
+                int b = (int)Msg(SCI_POINTXFROMPOSITION, 0, pos[i] + Encoding.UTF8.GetByteCount(items[i]));
+                w[i] = Math.Max(1, b - a);
+            }
+            return w;
         }
 
         public void SetItems(List<string> list)
@@ -647,6 +689,7 @@ namespace LightNib
             var newStarts = new List<int>();
             var newEnds = new List<int>();
             var newLines = new List<int>();
+            var pads = new List<KeyValuePair<int, int>>();   // （位元組位置, 長度）：要套用小字樣式的置中空白
             int bytes = 0, line = 0;
             void Add(string s) { sb.Append(s); bytes += Encoding.UTF8.GetByteCount(s); }
 
@@ -668,23 +711,28 @@ namespace LightNib
                 double space = Math.Max(1, Measure(new string(' ', 100)) / 100.0);
                 int em = Math.Max(8, Measure("W"));
                 int widest = em;
-                var widths = new int[items.Count];
-                for (int i = 0; i < items.Count; i++) { widths[i] = Math.Min(em * 3, Measure(items[i])); widest = Math.Max(widest, widths[i]); }
+                double fine = Math.Max(0.2, Measure(new string(' ', 200), PadStyle) / 200.0);
+                int avail = ClientSize.Width - 10 - SystemInformation.VerticalScrollBarWidth;
+                // 只是視窗大小改變：格寬不變，欄數也沒變就不用重排
+                if (!force && columns > 0 && lastCell > 0 && Math.Max(1, (int)(avail / lastCell)) == columns) return;
+                int first0 = FirstVisibleLine;
+                var widths = RenderedWidths();
+                for (int i = 0; i < items.Count; i++) { widths[i] = Math.Min(em * 3, widths[i]); widest = Math.Max(widest, widths[i]); }
                 int want = widest + Math.Max(12, widest / 2);
                 int tab = Math.Max(1, Math.Min(250, (int)Math.Ceiling(want / space)));
                 double cell = tab * space;
-                int avail = ClientSize.Width - 10 - SystemInformation.VerticalScrollBarWidth;
                 int cols = Math.Max(1, (int)(avail / cell));
-                if (!force && cols == columns) return;
                 columns = cols;
+                lastCell = cell;
+                keepFirst = first0;
                 Msg(SCI_SETTABWIDTH, tab);
                 for (int i = 0; i < items.Count; i++)
                 {
                     newStarts.Add(bytes);
                     // 前面補空白讓項目在格子中間：反白框、可點的範圍都是整格，項目在正中央
-                    int pad = (int)Math.Floor((cell - widths[i]) / 2 / space);
-                    while (pad > 0 && pad * space + widths[i] > cell - 3) pad--;
-                    if (pad > 0) Add(new string(' ', pad));
+                    int pad = (int)Math.Round((cell - widths[i]) / 2 / fine);
+                    while (pad > 0 && pad * fine + widths[i] > cell - 3) pad--;
+                    if (pad > 0) { pads.Add(new KeyValuePair<int, int>(bytes, pad)); Add(new string(' ', pad)); }
                     Add(items[i]);
                     Add("\t");
                     newEnds.Add(bytes);
@@ -695,10 +743,13 @@ namespace LightNib
             starts.Clear(); starts.AddRange(newStarts);
             ends.Clear(); ends.AddRange(newEnds);
             lineOf.Clear(); lineOf.AddRange(newLines);
-            int first = FirstVisibleLine;
-            ReadOnly = false;
-            Text = sb.ToString();
-            ReadOnly = true;
+            int first = kind == HelperKind.Phrases ? FirstVisibleLine : keepFirst;
+            SetDocText(sb.ToString());
+            foreach (var pd in pads)
+            {
+                Msg(SCI_STARTSTYLING, pd.Key);
+                Msg(SCI_SETSTYLING, pd.Value, PadStyle);
+            }
             EmptyUndoBuffer();
             Msg(SCI_GOTOPOS, 0);
             Msg(SCI_SETXOFFSET, 0);
