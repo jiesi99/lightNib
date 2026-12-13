@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jiesi99/lightNib/releases/latest"><b>⬇ Download the latest release / 下載最新版</b></a>
+  <a href="https://github.com/jiesi99/lightNib/releases/latest"><b>⬇ Download the latest release / 下載最新版</b></a><br>
+  <sub><a href="#code-signing-policy">Code signing policy</a> · <a href="#privacy-policy">Privacy policy</a></sub>
 </p>
 
 <p align="center">
@@ -88,6 +89,28 @@ LightNib is free and always will be: no ads, no paid edition, no nag screens. If
 
 <a href="https://ko-fi.com/lightnib"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a>
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+Team roles:
+
+- Committers and reviewers: [jiesi99](https://github.com/jiesi99)
+- Approvers: [jiesi99](https://github.com/jiesi99)
+
+LightNib is maintained by a single person. Only release builds made from the source code in this repository are signed, and every signing request is approved by the maintainer. Contributions from anyone else (pull requests) are reviewed by the maintainer before they are merged.
+
+## Privacy policy
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
+In detail:
+
+- LightNib makes no network connections: no update checks, no telemetry, no crash reports, no accounts.
+- Settings, session, backups and your notes are stored only in the program folder (or the folders you choose) on your own computer.
+- The **GitHub** and **Ko-fi** buttons in *About LightNib* and the user guide only open the link in your default web browser when you click them. What happens on those websites is covered by the privacy policies of [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) and [Ko-fi](https://more.ko-fi.com/privacy).
+- The bundled editor component [Scintilla5.NET](https://github.com/VPKSoft/Scintilla.NET) does not access the network.
+
 ## License
 
 [GPL-3.0](LICENSE). The editor component Scintilla5.NET is MIT-licensed.
@@ -118,5 +141,9 @@ Changelog: [CHANGELOG.md](CHANGELOG.md)
 **自己編譯**：安裝 .NET SDK 8 以上或 Visual Studio 2022，在原始碼資料夾執行 `dotnet build -c Release`，程式在 `bin\Release\`。詳見 [編譯說明.md](編譯說明.md)。
 
 **贊助**：LightNib 永遠免費，沒有廣告、沒有付費版、不會跳出提醒。如果覺得好用，歡迎到 **[Ko-fi](https://ko-fi.com/lightnib)** 請我喝杯咖啡，支持後續開發。程式裡的贊助按鈕在「設置 → 關於 LightNib」和「設置 → 使用說明」（F1）視窗左下角。
+
+**程式碼簽章**：Windows 版執行檔由 [SignPath.io](https://about.signpath.io) 提供免費程式碼簽章，憑證由 [SignPath Foundation](https://signpath.org) 核發。維護者（提交、審查、核准簽章）目前只有 [jiesi99](https://github.com/jiesi99) 一人，詳見上方 [Code signing policy](#code-signing-policy)。
+
+**隱私權**：LightNib 不會傳送任何資料到其他網路系統，除非使用者自己要求。程式本身完全不連網；「關於」和使用說明裡的 GitHub、Ko-fi 按鈕只是在你點下去時用預設瀏覽器開啟網頁。設定、工作階段、備份和筆記都只存在你自己的電腦上。
 
 **授權**：[GPL-3.0](LICENSE)。每版修改紀錄見 [CHANGELOG.md](CHANGELOG.md)。
