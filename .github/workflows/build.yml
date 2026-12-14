@@ -1,0 +1,58 @@
+# Build LightNib on Windows and upload the release package as an artifact.
+# The artifact contains a LightNib/ folder with the same files as the release zip.
+# Releases are created manually; this workflow never publishes one.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          [xml]$proj = Get-Content LightNib.csproj
+          $v = ($proj.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
+          "version=$v" >> $env:GITHUB_OUTPUT
+          Write-Host "LightNib version: $v"
+
+      - name: Build
+        run: dotnet build LightNib.csproj -c Release
+
+      - name: Stage package
+        shell: pwsh
+        run: |
+          $dst = "package/LightNib"
+          New-Item -ItemType Directory -Force -Path $dst | Out-Null
+          Copy-Item bin/Release/LightNib.exe, bin/Release/LightNib.exe.config, bin/Release/Scintilla.NET.dll $dst
+          Copy-Item bin/Release/runtimes -Destination $dst -Recurse
+          Copy-Item README.md, LICENSE $dst
+          Get-ChildItem -Recurse package | Select-Object FullName, Length
+
+      # Unsigned build. When SignPath is approved, add a
+      # signpath/github-action-submit-signing-request step after this one,
+      # using steps.upload-unsigned.outputs.artifact-id as github-artifact-id.
+      - name: Upload artifact
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: LightNib-v${{ steps.version.outputs.version }}
+          path: package/
+          if-no-files-found: error
