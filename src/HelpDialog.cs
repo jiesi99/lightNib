@@ -169,16 +169,20 @@ namespace LightNib
             Key("Alt+Z", L.T("Help.AltZ"));
             Key(L.T("Menu.ZoomWheel"), L.T("Help.Zoom"));
             Para(L.T("Help.EditIni"));
+            Bullet(L.T("Help.IniNote"));
+            Bullet(L.T("Help.IniKeys"));
 
             Head(L.T("Help.H9"));
             Para(L.T("Help.Theme1"));
             Bullet(L.T("Help.Theme2"));
             Bullet(L.T("Help.Theme3"));
             Bullet(L.T("Help.Theme4"));
+            Bullet(L.T("Help.Theme5"));
 
             Head(L.T("Help.H10"));
             Para(L.T("Help.Lang1"));
             Bullet(L.T("Help.Lang2"));
+            Bullet(L.T("Help.Lang3"));
 
             Head(L.T("Help.H11"));
             Para(L.T("Help.Encoding"));
@@ -196,6 +200,7 @@ namespace LightNib
             Bullet(L.T("Help.Helpers2"));
             Bullet(L.T("Help.Helpers3"));
             Bullet(L.T("Help.Helpers4"));
+            Bullet(L.T("Help.Helpers5"));
 
             Head(L.T("Help.H13"));
             Key("Ctrl+N", L.Plain("Menu.New"));

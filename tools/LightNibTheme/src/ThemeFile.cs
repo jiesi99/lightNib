@@ -46,7 +46,7 @@ namespace LightNibTheme
     {
         public const string GEditor = "editor", GSidebar = "sidebar", GPanel = "panel", GTitle = "title";
 
-        /// <summary>所有顏色，順序與 LightNib 主題檔相同。Zh 說明也直接寫進主題檔的註解。</summary>
+        /// <summary>所有顏色，順序與 LightNib 主題檔相同。En 說明也直接寫進主題檔的註解（主題檔註解一律英文）。</summary>
         public static readonly ColorKey[] Keys =
         {
             K("Back", GEditor, "編輯區背景", "Editor background"),
@@ -129,19 +129,18 @@ namespace LightNibTheme
         public void Save(string path)
         {
             var sb = new StringBuilder();
-            sb.AppendLine("; LightNib 主題檔（由 LightNibTheme " + Program.Version + " 產生）");
-            sb.AppendLine("; 想做自己的配色：複製這個檔案、改檔名，再修改 Name 和下面的顏色（#RRGGBB）。");
-            sb.AppendLine("; 存檔後到「設置 → 主題」選擇它，重新啟動 LightNib 即可套用。");
-            sb.AppendLine("; 沒寫到的顏色會沿用內建的深色主題。");
+            sb.AppendLine("; LightNib theme (made with LightNibTheme " + Program.Version + ")");
+            sb.AppendLine("; Colors are #RRGGBB. Colors left out use the built-in Dark theme.");
+            sb.AppendLine("; How to make your own theme: Help (F1) > Themes.");
             sb.AppendLine();
             sb.AppendLine("[Theme]");
-            sb.AppendLine("; 顯示在選單裡的名稱");
+            sb.AppendLine("; Name shown in the Theme menu");
             sb.AppendLine("Name=" + Name);
             sb.AppendLine();
             sb.AppendLine("[Colors]");
             foreach (var k in Keys)
             {
-                sb.AppendLine("; " + k.Zh);
+                sb.AppendLine("; " + k.En);
                 sb.AppendLine(k.Key + "=" + Hex(Colors[k.Key]));
             }
             var tmp = path + ".tmp";

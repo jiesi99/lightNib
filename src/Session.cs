@@ -58,7 +58,7 @@ namespace LightNib
         public void Save()
         {
             var sb = new StringBuilder();
-            sb.AppendLine("; LightNib 工作階段，程式自動維護。");
+            sb.AppendLine("; LightNib session, maintained by the program.");
             sb.AppendLine("[Session]");
             sb.AppendLine("Active=" + Active);
             sb.AppendLine();
