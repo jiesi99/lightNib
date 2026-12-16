@@ -129,14 +129,12 @@ def check_emoji(items, sid):
 
 os.makedirs(out, exist_ok=True)
 sym = [(s, n, dedupe(i.split())) for s, n, i in SYMBOLS]
-write('Symbols.ini', ['; LightNib 符號盒 / Symbol Box',
-      '; [ ] 是一個分頁；Name= 是分頁名稱（Name.zh-TW= 等為各語言名稱）；Items= 後面是符號，用空白隔開，可以有多行 Items=。',
+write('Symbols.ini', ['; LightNib Symbol Box',
       '; [ ] starts a page; Name= is its title (Name.en= etc. per language); Items= lists symbols separated by spaces, on as many Items= lines as you like.',
-      '; 兩個字的成對括號（例如 「」）插入時游標會放在中間；有選取文字時會把它括起來。'], sym)
+      '; Two-character bracket pairs (e.g. 「」) put the cursor between them, or wrap the selected text.'], sym)
 emo = [(s, n, dedupe(check_emoji(i.split(), s))) for s, n, i in EMOJI]
-write('Emoji.ini', ['; LightNib Emoji 盒 / Emoji Box',
-      '; 格式和 Symbols.ini 相同。只收預設（黃色）膚色，人物盡量用不分性別的版本；只收 Emoji 12.0 以內（Windows 10 也能顯示）。',
-      '; Same format as Symbols.ini. Default (yellow) skin tone only; gender-neutral people where possible.'], emo)
+write('Emoji.ini', ['; LightNib Emoji Box',
+      '; Same format as Symbols.ini. Default (yellow) skin tone only; gender-neutral people where possible; Emoji 12.0 or earlier (shows on Windows 10).'], emo)
 for s, n, i in sym: print('Symbols', s, len(i))
 for s, n, i in emo: print('Emoji', s, len(i))
 print('symbols total', sum(len(i) for _, _, i in sym), 'emoji total', sum(len(i) for _, _, i in emo))

@@ -5,7 +5,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>LightNibTheme</AssemblyName>
     <RootNamespace>LightNibTheme</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <Product>LightNibTheme</Product>
     <Description>LightNib 主題工具</Description>
