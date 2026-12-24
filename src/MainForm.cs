@@ -10,7 +10,7 @@ using ScintillaNET;
 
 namespace LightNib
 {
-    internal sealed class MainForm : Form
+    internal sealed class MainForm : SmoothForm
     {
         const string AppName = "LightNib";
 
@@ -161,12 +161,6 @@ namespace LightNib
                 SingleInstance.StartServer(files => BeginInvoke((Action)(() => OnFilesFromOtherInstance(files))));
                 editor.Focus();
             };
-        }
-
-        protected override void OnHandleCreated(EventArgs e)
-        {
-            base.OnHandleCreated(e);
-            DarkTheme.ApplyTitleBar(Handle);
         }
 
         // ───────────────────────── 介面建構 ─────────────────────────
@@ -527,9 +521,7 @@ namespace LightNib
             };
             helper.Show(this);
             // 排版時產生的暫存資料，顯示完一會兒再釋放（不拖慢開啟）
-            var t = new Timer { Interval = 1500 };
-            t.Tick += (s, e) => { t.Dispose(); TrimMemory(); };
-            t.Start();
+            TrimMemoryLater();
         }
 
         /// <summary>小幫手點選的項目插入到游標位置（有選取文字就取代）。換行轉成這個檔案的換行格式。</summary>
@@ -1329,7 +1321,15 @@ namespace LightNib
             backupTimer.Tick += (s, e) => SyncBackups();
             Backup.MoveAllToHistory();
             ApplyEditorSettings();
-            TrimMemory();
+            TrimMemoryLater();
+        }
+
+        /// <summary>視窗剛顯示時不急著回收（會拖慢繪製），過一會兒再做。</summary>
+        void TrimMemoryLater()
+        {
+            var t = new Timer { Interval = 1500 };
+            t.Tick += (s, e) => { t.Dispose(); TrimMemory(); };
+            t.Start();
         }
 
         /// <summary>把作用中文件的內容寫進備份：一段一段向編輯器拿文字，不複製整份。</summary>

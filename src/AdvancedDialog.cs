@@ -13,7 +13,7 @@ namespace LightNib
     /// 進階設定視窗：比較少用的選項放這裡，讓「偏好設定」對新手保持簡單。
     /// 設定一樣存在 settings.ini。更新語系檔／主題檔的按鈕按下就立即執行（會先提醒備份）。
     /// </summary>
-    internal sealed class AdvancedDialog : Form
+    internal sealed class AdvancedDialog : SmoothForm
     {
         readonly AppSettings working;
 
@@ -98,12 +98,6 @@ namespace LightNib
             ClientSize = new Size(gs.Width + 32, gs.Height + 16 + 60);
             cancel.Location = new Point(ClientSize.Width - 16 - cancel.Width, ClientSize.Height - 16 - cancel.Height);
             ok.Location = new Point(cancel.Left - 8 - ok.Width, cancel.Top);
-        }
-
-        protected override void OnHandleCreated(EventArgs e)
-        {
-            base.OnHandleCreated(e);
-            DarkTheme.ApplyTitleBar(Handle);
         }
 
         /// <summary>

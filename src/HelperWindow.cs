@@ -15,7 +15,7 @@ namespace LightNib
     /// 不搶焦點：點選內容區時視窗不會被啟用，游標一直留在編輯區，可以連續插入、直接繼續打字。
     /// 視窗可以拖到主程式外面；同時間只有一個（由 MainForm 管理）。
     /// </summary>
-    internal sealed class HelperWindow : Form
+    internal sealed class HelperWindow : SmoothForm
     {
         public HelperKind Kind { get; }
 
@@ -115,34 +115,6 @@ namespace LightNib
                 return;
             }
             base.WndProc(ref m);
-        }
-
-        [DllImport("dwmapi.dll")]
-        static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
-        const int DWMWA_CLOAK = 13;
-        bool cloaked;
-
-        void Cloak(bool on)
-        {
-            int v = on ? 1 : 0;
-            try { cloaked = DwmSetWindowAttribute(Handle, DWMWA_CLOAK, ref v, 4) == 0 && on; } catch { cloaked = false; }
-        }
-
-        protected override void OnHandleCreated(EventArgs e)
-        {
-            base.OnHandleCreated(e);
-            DarkTheme.ApplyTitleBar(Handle);
-            // 剛顯示時子控制項還沒畫好，會先露出一片白底；先把視窗藏起來（DWM cloak），內容都畫好了才顯示
-            Cloak(true);
-        }
-
-        protected override void OnShown(EventArgs e)
-        {
-            base.OnShown(e);
-            if (!cloaked) return;
-            Update();
-            foreach (Control c in Controls) c.Update();
-            BeginInvoke((Action)(() => { if (!IsDisposed) Cloak(false); }));
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)

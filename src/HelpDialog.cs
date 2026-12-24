@@ -5,7 +5,7 @@ using System.Windows.Forms;
 namespace LightNib
 {
     /// <summary>「設置 → 使用說明」彈窗：給一般使用者看的操作說明，暗色、可捲動、可調整大小。</summary>
-    internal sealed class HelpDialog : Form
+    internal sealed class HelpDialog : SmoothForm
     {
         readonly RichTextBox box;
         // 依介面語言挑適合的系統字型（繁中用正黑體，日文、韓文、簡中各用自己的字型）
@@ -96,12 +96,6 @@ namespace LightNib
             tip.SetToolTip(b, L.T("Help.SupportTip"));
             owner.Disposed += (s, e) => tip.Dispose();
             return b;
-        }
-
-        protected override void OnHandleCreated(EventArgs e)
-        {
-            base.OnHandleCreated(e);
-            DarkTheme.ApplyTitleBar(Handle);
         }
 
         // ───────────── 內容 ─────────────

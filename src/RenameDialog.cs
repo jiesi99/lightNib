@@ -6,7 +6,7 @@ using System.Windows.Forms;
 namespace LightNib
 {
     /// <summary>暗色的「重新命名」小視窗。開啟時只選取主檔名，不含副檔名。</summary>
-    internal sealed class RenameDialog : Form
+    internal sealed class RenameDialog : SmoothForm
     {
         readonly TextBox box;
 
@@ -42,12 +42,6 @@ namespace LightNib
                 box.Focus();
                 box.Select(0, dot > 0 ? dot : currentName.Length);
             };
-        }
-
-        protected override void OnHandleCreated(EventArgs e)
-        {
-            base.OnHandleCreated(e);
-            DarkTheme.ApplyTitleBar(Handle);
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
