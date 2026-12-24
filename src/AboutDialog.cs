@@ -5,7 +5,7 @@ using System.Windows.Forms;
 namespace LightNib
 {
     /// <summary>「設置 → 關於 LightNib」彈窗：圖示、版號、授權、GitHub 與 Ko-fi 贊助連結。</summary>
-    internal sealed class AboutDialog : Form
+    internal sealed class AboutDialog : SmoothForm
     {
         public const string GitHubUrl = "https://github.com/jiesi99/lightNib";
         readonly Bitmap logo;
@@ -104,12 +104,6 @@ namespace LightNib
                 try { Clipboard.SetText(url); } catch { }
                 MessageBox.Show(L.F("Help.SupportFail", url), "LightNib", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-        }
-
-        protected override void OnHandleCreated(EventArgs e)
-        {
-            base.OnHandleCreated(e);
-            DarkTheme.ApplyTitleBar(Handle);
         }
 
         protected override void Dispose(bool disposing)

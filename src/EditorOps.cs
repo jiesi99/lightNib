@@ -185,7 +185,7 @@ namespace LightNib
         readonly Dictionary<char, char> pairs = new Dictionary<char, char>();
         readonly HashSet<char> closers = new HashSet<char>();
         bool enabled;
-        char pending;        // 剛自動補上、還沒被跳過的右邊字元
+        readonly List<char> pending = new List<char>();   // 自動補上、還沒被跳過的右邊字元（巢狀時由外到內）
         int pendingLine = -1;
         bool busy;
 
@@ -202,7 +202,7 @@ namespace LightNib
         {
             pairs.Clear();
             closers.Clear();
-            pending = '\0';
+            pending.Clear();
             foreach (var token in (spec ?? "").Split(new[] { ' ', '\t', '　' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 if (token.Length != 2 || char.IsSurrogate(token[0]) || char.IsSurrogate(token[1])) continue;
@@ -242,9 +242,11 @@ namespace LightNib
             int line = editor.LineFromPosition(editor.CurrentPosition);
 
             // 1. 打出剛才自動補上的右邊字元：刪掉補上的那個，看起來就像游標跳過去
-            if (pending == c && line == pendingLine && CharAt(editor.CurrentPosition) == c)
+            if (line != pendingLine) pending.Clear();
+            int k = pending.LastIndexOf(c);
+            if (k >= 0 && CharAt(editor.CurrentPosition) == c)
             {
-                pending = '\0';
+                pending.RemoveRange(k, pending.Count - k);
                 busy = true;
                 try
                 {
@@ -262,9 +264,11 @@ namespace LightNib
             bool nextOk = next < 0 || next == '\r' || next == '\n' || next == ' ' || next == '\t' || next == '　' || closers.Contains((char)next);
             if (!nextOk) return;
             if (close == c)
-            {   // 左右相同（例如 ""）：前面緊貼著字母或數字時多半是要結束，不補
+            {   // 左右相同（例如 ""）：前面緊貼著英文字母或數字時多半是要結束（或 don't 的撇號），不補。
+                // 中日韓文字前後不空格，不能這樣判斷，改看這一行前面是不是有一個還沒結束的
                 int prev = CharAt(pos - 2);
-                if (prev >= 0 && char.IsLetterOrDigit((char)prev)) return;
+                if (prev >= 0 && char.IsLetterOrDigit((char)prev) && !IsCjkOrHangul((char)prev)) return;
+                if (HasUnclosed(c, line, pos - 1)) return;
             }
             busy = true;
             try
@@ -279,9 +283,29 @@ namespace LightNib
                 }
             }
             finally { busy = false; }
-            pending = close;
+            pending.Add(close);
             pendingLine = line;
         }
+
+        static bool IsCjkOrHangul(char c) => CjkWrap.IsCjk(c) || (c >= 0xAC00 && c <= 0xD7A3);
+
+        /// <summary>這一行在 end 之前有奇數個 c（左右相同的字元），代表有一個還沒結束。英文單字中間的撇號不算。</summary>
+        bool HasUnclosed(char c, int line, int end)
+        {
+            int start = editor.Lines[line].Position;
+            if (end <= start) return false;
+            string t = editor.GetTextRange(start, end - start);
+            bool open = false;
+            for (int i = 0; i < t.Length; i++)
+            {
+                if (t[i] != c) continue;
+                if (i > 0 && i + 1 < t.Length && IsLatinWord(t[i - 1]) && IsLatinWord(t[i + 1])) continue;
+                open = !open;
+            }
+            return open;
+        }
+
+        static bool IsLatinWord(char c) => char.IsLetterOrDigit(c) && !IsCjkOrHangul(c);
 
         /// <summary>在一對空的成對字元中間按 Backspace：兩個一起刪。</summary>
         void OnKeyDown(object sender, KeyEventArgs e)
@@ -292,7 +316,7 @@ namespace LightNib
             int prev = CharAt(pos - 1), next = CharAt(pos);
             if (prev < 0 || next < 0 || !pairs.TryGetValue((char)prev, out char close) || close != next) return;
             editor.DeleteRange(pos - 1, 2);
-            pending = '\0';
+            if (pending.Count > 0) pending.RemoveAt(pending.Count - 1);
             e.Handled = e.SuppressKeyPress = true;
         }
 

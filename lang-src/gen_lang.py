@@ -11,11 +11,10 @@ for line in open(src, encoding='utf-8'):
     if not line or line.startswith('#'): continue
     p = line.split('§'); assert len(p) == 8, line
     rows.append(p)
-head = """; LightNib language file / 語言檔
+head = """; LightNib language file
 ; Make your own: copy en.ini, rename it (e.g. es.ini), change Name below and translate the values.
-; 自製語言：複製 en.ini 改檔名（例如 es.ini），修改下面的 Name 並翻譯等號右邊的文字。
 ; {0} {1} = placeholders, keep them. \\n = new line. & before a letter = menu access key.
-; Missing keys fall back to English. 沒寫到的項目會顯示英文。
+; Missing keys fall back to English. Details: Help (F1) > Interface language.
 """
 os.makedirs(out, exist_ok=True)
 for i, c in enumerate(codes):

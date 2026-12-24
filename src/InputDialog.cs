@@ -5,7 +5,7 @@ using System.Windows.Forms;
 namespace LightNib
 {
     /// <summary>暗色的輸入小視窗（詞語盒新增／修改詞語、分頁命名用）。多行模式可以輸入換行。</summary>
-    internal sealed class InputDialog : Form
+    internal sealed class InputDialog : SmoothForm
     {
         readonly TextBox box;
 
@@ -48,12 +48,6 @@ namespace LightNib
             if (keyData == (Keys.Control | Keys.Enter)) { DialogResult = DialogResult.OK; Close(); return true; }
             if (keyData == (Keys.Control | Keys.A) && box.Focused) { box.SelectAll(); return true; }
             return base.ProcessCmdKey(ref msg, keyData);
-        }
-
-        protected override void OnHandleCreated(EventArgs e)
-        {
-            base.OnHandleCreated(e);
-            DarkTheme.ApplyTitleBar(Handle);
         }
 
         static Button MakeButton(string text, DialogResult result, Point location)

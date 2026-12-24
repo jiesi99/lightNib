@@ -140,8 +140,7 @@ namespace LightNib
         public static bool SavePhrases(List<HelperPage> pages)
         {
             var sb = new StringBuilder();
-            sb.AppendLine("; LightNib 詞語盒 / Phrases");
-            sb.AppendLine("; 建議在詞語盒視窗裡新增、修改。手動編輯時：[ ] 是分頁，Name= 是分頁名稱，每個 Item= 是一個詞語，\\n 代表換行。");
+            sb.AppendLine("; LightNib Phrase Box");
             sb.AppendLine("; Edit these in the Phrases window. [ ] starts a page, Name= is its title, each Item= is one phrase, \\n = new line.");
             int n = 1;
             foreach (var p in pages)

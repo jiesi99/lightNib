@@ -21,6 +21,11 @@ namespace LightNib
         const int WM_LBUTTONDOWN = 0x0201, MK_CONTROL = 0x0008;
         const int VK_CONTROL = 0x11, VK_MENU = 0x12, VK_LCONTROL = 0xA2, VK_LMENU = 0xA4, VK_RMENU = 0xA5;
 
+        const int WM_REFLECT_NOTIFY = 0x2000 + 0x004E, SCN_STYLENEEDED = 2000;
+        readonly CjkWrap cjkWrap;
+
+        public PlainEditor() { cjkWrap = new CjkWrap(this); }
+
         public event Action AfterPaint;
 
         /// <summary>這次 WM_PAINT 實際重畫的範圍。疊加半透明顏色時只畫在這裡，避免沒重畫的地方越疊越深。</summary>
@@ -28,6 +33,12 @@ namespace LightNib
 
         protected override void WndProc(ref Message m)
         {
+            // 通知的開頭是 NMHDR（hwnd、id、code），接著是 position；直接用位元組位置，不經過字元位置換算
+            if (m.Msg == WM_REFLECT_NOTIFY && Marshal.ReadInt32(m.LParam, 2 * IntPtr.Size) == SCN_STYLENEEDED)
+            {
+                cjkWrap?.StyleTo((long)Marshal.ReadIntPtr(m.LParam, 3 * IntPtr.Size));
+                return;
+            }
             if (m.Msg == WM_LBUTTONDOWN && MultipleSelection && ModifierKeys == Keys.Alt)
             {
                 AltClick(ref m);

@@ -8,7 +8,7 @@ using System.Windows.Forms;
 namespace LightNib
 {
     /// <summary>偏好設定視窗。改動會立即預覽（呼叫 preview），按「取消」則還原。</summary>
-    internal sealed class SettingsDialog : Form
+    internal sealed class SettingsDialog : SmoothForm
     {
         readonly AppSettings original;
         readonly AppSettings working;
@@ -112,12 +112,6 @@ namespace LightNib
             cancel.Location = new Point(ClientSize.Width - 16 - cancel.Width, ClientSize.Height - 16 - cancel.Height);
             ok.Location = new Point(cancel.Left - 8 - ok.Width, cancel.Top);
             loading = false;
-        }
-
-        protected override void OnHandleCreated(EventArgs e)
-        {
-            base.OnHandleCreated(e);
-            DarkTheme.ApplyTitleBar(Handle);
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
