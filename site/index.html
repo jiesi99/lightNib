@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LightNib 輕筆</title>
+<meta name="claude:search" content="Product homepage for LightNib 輕筆, a free portable plain-text editor for Windows. Visitors try the six themes on a drawn editor window, insert symbols and emoji in a working demo, download the app, and write a feedback email with a form. Bright blue with a gold pen nib, in Chinese and English. Also: landing page, product site, support page.">
+<meta name="description" content="LightNib 輕筆：輕巧、免安裝、不連網的 Windows 純文字編輯器。免費開源。">
+<meta property="og:title" content="LightNib 輕筆">
+<meta property="og:description" content="打開就能寫。輕巧、免安裝、不連網的 Windows 純文字編輯器，免費開源。">
+<meta property="og:image" content="https://jiesi99.github.io/lightNib/img/icon.png">
+<meta property="og:url" content="https://jiesi99.github.io/lightNib/">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--blue:#006fd3;--deep:#0a3f86;--gold:#ffd83a;
+--bg:light-dark(#fff,#081a30);--ink:light-dark(#10233b,#e6effa);--dim:light-dark(#4b6079,#a5b8cf);
+--tint:light-dark(#e4f1ff,#0e2747);--line:light-dark(#bcd6f2,#25456d);--link:light-dark(#0062bd,#7fc0ff);--field:light-dark(#fff,#0a1d36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","Microsoft JhengHei UI","PingFang TC",sans-serif;overflow-x:clip}
+h1,h2{font-family:"LXGW WenKai TC","Noto Sans TC","Microsoft JhengHei UI",sans-serif;font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,44px)}
+.nb{display:inline-block}
+h3{font-size:19px;line-height:1.4;margin:0 0 6px}
+p{margin:0 0 12px;max-width:62ch}a{color:var(--link)}
+img{max-width:100%}
+.band{padding:clamp(48px,7vw,96px) max(5vw,16px)}
+.in{max-width:1200px;margin:auto}
+.blue{background:var(--blue);color:#fff}.blue a{color:#fff}
+.tint{background:var(--tint)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;box-shadow:0 0 0 2px #10233b}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:8px 24px;border-radius:8px;border:2px solid transparent;font-weight:700;text-decoration:none;background:none}
+.blue .gold,.gold{background:var(--gold);color:#10233b}.gold:hover{background:#ffe678}
+.ghost{border-color:currentColor}.ghost:hover{background:#ffffff22}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+
+/* nav */
+header{padding:12px max(5vw,16px)}
+nav{display:flex;align-items:center;gap:4px 22px;flex-wrap:wrap}
+nav a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{text-decoration:underline;text-underline-offset:5px}
+nav .logo{font-weight:700;font-size:19px;gap:10px;margin-right:auto}
+nav .logo img{border-radius:8px;box-shadow:0 0 0 1.5px #ffffff88}
+#lang{background:none;border:1.5px solid #ffffffaa;border-radius:8px;min-height:44px;padding:0 14px}
+#lang:hover{background:#ffffff22}
+
+/* hero */
+.hero{padding-top:clamp(20px,3.5vw,52px)}
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(28px,4vw,60px);align-items:center}
+h1{font-size:clamp(44px,5.4vw,72px);margin-bottom:20px}
+.hero p{font-size:18px}.hero .row{margin-top:26px}.hero .row+small{display:block;font-size:14px;margin-top:16px}
+.stage{position:relative;padding-top:56px}
+.nib{position:absolute;width:40%;left:56.5%;top:0;pointer-events:none;filter:drop-shadow(10px 14px 10px #0004)}
+.win{background:var(--Back);color:var(--EditorText);border-radius:10px;overflow:hidden;box-shadow:0 26px 60px #00265688,0 0 0 1px #0003;font-size:15px;line-height:1.5}
+.tb,.mn,.st{display:flex;align-items:center;gap:16px;padding:8px 14px;background:var(--Panel);color:var(--Text);white-space:nowrap;overflow:hidden}
+.tb{background:var(--Tb);color:var(--Tt)}.tb i{margin-left:auto;font-style:normal;letter-spacing:12px;margin-right:-8px}
+.mn{border-bottom:1px solid var(--Border);font-size:14px}.mn b{margin-left:auto;font-weight:400;color:var(--ActiveText)}
+.st{border-top:1px solid var(--Border);font-size:13px;color:var(--DimText)}.st :first-child{margin-right:auto}
+.bd{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:330px}
+.sb{background:var(--SidebarBack);color:var(--Text);padding:14px 10px;border-right:1px solid var(--Border)}
+.sb strong{display:block;color:var(--TitleText);margin:0 6px 8px}
+.sb div{padding:7px 10px;border-radius:7px;margin-bottom:4px;line-height:1.35;overflow-wrap:anywhere}
+.sb small{display:block;font-size:13px;color:var(--DimText)}
+.sb .on{background:var(--ItemActive);color:var(--ActiveText)}
+.ed{padding:14px 0;font-size:16px;line-height:2}
+.ed div{display:grid;grid-template-columns:42px minmax(0,1fr)}
+.ed div::before{content:attr(data-n);color:var(--LineNumber);font-size:13px;line-height:32px;text-align:right;padding-right:14px}
+.ed span{min-height:32px}.ed .cur span{background:var(--CurrentLine)}
+.ed .cur em{border-right:2px solid var(--Caret);font-style:normal;padding-right:1px}
+.ed mark{background:var(--Selection);color:inherit}
+.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.themes button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 13px 0 9px;background:#0002;border:1.5px solid #ffffff66;border-radius:8px;font-size:14px;color:#fff}
+.themes button:not([aria-pressed=true]):hover{background:#0004}.themes [aria-pressed=true]{background:#fff;color:#10233b;border-color:#fff}
+.themes i{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid #0004}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.figs b{display:block;font-size:clamp(34px,4.4vw,54px);line-height:1.1;color:var(--link);font-weight:700;white-space:nowrap}
+.note{font-size:14px;color:var(--dim);margin:28px 0 0}
+
+/* features */
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px clamp(24px,3.5vw,52px);margin-top:40px}
+.feat p{color:var(--dim);margin:0}
+.pic{height:150px;border-radius:10px;background:var(--bg);margin-bottom:18px;padding:16px;display:flex;flex-direction:column;justify-content:center;gap:8px;overflow:hidden;font-size:16px}
+.pic div{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.pic kbd{margin:0}.pic s{text-decoration:none;color:var(--dim);font-size:14px;margin-left:auto}
+.pic mark{background:light-dark(#add6ff,#2a5f9c);color:inherit;padding:4px 0}
+.pic .big{font-size:19px;white-space:normal;display:block}
+.tag{border:1.5px solid var(--line);border-radius:6px;padding:3px 10px}
+kbd{font:500 14px/1 "Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:5px 8px;display:inline-block;white-space:nowrap}
+
+/* helper demo */
+.help{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:center}
+.help .txt p{margin-top:18px}
+.try{position:relative}
+textarea,input,select{font:inherit;width:100%;color:var(--ink);background:var(--field);border:1.5px solid light-dark(#7f9cbc,#4a6d99);border-radius:8px;padding:10px 12px;min-height:48px}
+textarea{resize:vertical;line-height:1.8}
+.box{background:#252526;color:#d4d4d4;border-radius:10px;margin:14px 0 0;box-shadow:0 14px 34px #00265644;overflow:hidden}
+.tabs{display:flex;background:#171718}
+.tabs button{flex:1;min-height:46px;background:none;border:0;border-bottom:3px solid transparent;color:#d4d4d4;padding:0 6px}
+.tabs button:hover{background:#222225}.tabs [aria-pressed=true]{border-color:#4e9ce6;color:#fff;background:#252526}
+.items{display:flex;flex-wrap:wrap;gap:4px;padding:12px;min-height:168px;align-content:flex-start}
+.items button{min-width:46px;height:46px;border:1px solid transparent;background:none;border-radius:6px;font-size:21px;padding:0 6px}
+.items.w button{font-size:16px;border-color:#4a4a4d;padding:0 14px}
+.items button:hover{background:#3e3e40;border-color:#4e9ce6}
+
+/* lists */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,5vw,72px);margin-top:32px}
+.cols div{display:flex;justify-content:space-between;align-items:center;gap:8px 18px;flex-wrap:wrap;border-top:1px solid var(--line);padding:11px 0}
+.cols span+span{display:flex;gap:6px;flex-wrap:wrap}
+
+/* download */
+.dl{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px)}
+.dl .btn{margin:22px 0 14px;font-size:18px;min-height:58px}
+ol{margin:0;padding:0;list-style:none;counter-reset:n}
+ol li{counter-increment:n;display:grid;grid-template-columns:52px minmax(0,1fr);padding:16px 0;border-top:1px solid #ffffff55}
+ol li::before{content:counter(n);font:700 34px/1.1 "LXGW WenKai TC",sans-serif;color:var(--gold)}
+ol p{margin:0}
+
+/* feedback */
+.fb{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:start}
+.fb>div p{margin-top:16px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+label{font-weight:500;display:grid;gap:6px;align-content:start}.w2{grid-column:1/-1}
+label small,.hint{font-weight:400;font-size:14px;color:var(--dim)}
+form .gold{border-color:#d9ab00}
+.addr{display:block;margin:20px 0;padding:14px 16px;border-radius:8px;background:var(--tint);overflow-wrap:anywhere}
+.addr b{display:block;font-size:19px}
+#msg{min-height:1.7em;margin:0}
+footer{background:var(--deep);color:#fff;padding:clamp(40px,5vw,64px) max(5vw,16px)}
+footer a{color:#fff}footer .in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px clamp(28px,5vw,72px)}
+footer h2{font-size:30px;margin-bottom:12px}
+footer ul{list-style:none;margin:0;padding:0;columns:2}footer li a{display:inline-flex;min-height:40px;align-items:center}
+footer .end{grid-column:1/-1;font-size:14px;margin:0;border-top:1px solid #ffffff44;padding-top:18px;max-width:none}
+@media(max-width:1000px){.hero .in{grid-template-columns:minmax(0,1fr)}.hero h1{margin-bottom:12px}.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.help,.dl,.fb,.cols,footer .in{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.themes{grid-template-columns:repeat(2,minmax(0,1fr))}nav a:not(.logo){display:none}.feat,form{grid-template-columns:minmax(0,1fr)}.sb{display:none}.bd{grid-template-columns:minmax(0,1fr);min-height:300px}.nib{width:46%;left:54%}.mn span:nth-child(n+4){display:none}.pic{height:136px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="blue">
+<header><nav class="in" aria-label="主選單">
+  <a class="logo" href="#top"><img src="img/icon.png" width="34" height="34" alt="">LightNib 輕筆</a>
+  <a href="#features" data-e="Features">特色</a>
+  <a href="#helpers" data-e="Helpers">小幫手</a>
+  <a href="#download" data-e="Download">下載</a>
+  <a href="#feedback" data-e="Feedback">問題回饋</a>
+  <button id="lang" type="button">English</button>
+</nav></header>
+<main>
+<section class="band hero" id="top"><div class="in">
+  <div>
+    <h1 data-e="Open it and write">打開就能寫</h1>
+    <p data-e="LightNib is a light, portable plain-text editor for Windows. Unzip it and start typing. Close it, open it again, and your files and cursor positions are where you left them.">LightNib 輕筆是輕巧、免安裝的 Windows 純文字編輯器。解壓縮就能用，關掉再開，上次的檔案和游標位置都還在。</p>
+    <div class="row">
+      <a class="btn gold" href="https://github.com/jiesi99/lightNib/releases/latest" data-e="Free download">免費下載</a>
+      <a class="btn ghost" href="#feedback" data-e="Send feedback">回報問題</a>
+    </div>
+    <small data-e="Windows 10 / 11, 64-bit. Open source, no ads.">Windows 10／11 64 位元。開源、沒有廣告。</small>
+  </div>
+  <div>
+    <div class="stage">
+      <div class="win" id="win" role="img" aria-label="LightNib 介面示意圖">
+        <div class="tb"><span>LightNib - 2026-12-24-01.txt</span><i>—□✕</i></div>
+        <div class="mn"><span data-e="File">檔案(F)</span><span data-e="Edit">編輯(E)</span><span data-e="View">檢視(V)</span><span data-e="Settings">設置(S)</span><b data-e="Find">搜尋</b></div>
+        <div class="bd">
+          <div class="sb"><strong data-e="Open files">已開啟</strong>
+            <div class="on">2026-12-24-01.txt<small>User_Files</small></div>
+            <div><span data-e="Shopping.txt">購物清單.txt</span><small>User_Files</small></div>
+            <div><span data-e="Trip notes.txt">旅行筆記.txt</span><small>D:\Docs</small></div>
+          </div>
+          <div class="ed">
+            <div data-n="1"><span data-e="Today">今天</span></div>
+            <div data-n="2"><span></span></div>
+            <div data-n="3"><span data-e="Call the print shop">打電話給印刷廠</span></div>
+            <div data-n="4"><span data-e="<mark>Return books</mark>"><mark>還圖書館的書</mark></span></div>
+            <div data-n="5"><span></span></div>
+            <div data-n="6"><span data-e="An idea for later:">突然想到的點子：</span></div>
+            <div data-n="7" class="cur"><span><em data-e="Write it down first">先寫下來再說</em></span></div>
+          </div>
+        </div>
+        <div class="st"><span data-e="Ln 7">第 7 行</span><span>UTF-8</span><span>CRLF</span></div>
+      </div>
+      <img class="nib" src="img/nib.webp" alt="">
+    </div>
+    <div class="themes" id="themes" role="group" aria-label="主題"></div>
+  </div>
+</div></section>
+</div>
+
+<section class="band"><div class="in">
+  <div class="figs">
+    <div><b>1.7 MB</b><span data-e="The whole download">整個下載檔的大小</span></div>
+    <div><b>&lt; 30 MB</b><span data-e="Memory with several files open">開著好幾個檔案的記憶體用量</span></div>
+    <div><b>0%</b><span data-e="CPU when idle">待機時的 CPU</span></div>
+    <div><b data-e="None">完全沒有</b><span data-e="Network connections, telemetry, accounts">連網、回傳資料、註冊帳號</span></div>
+  </div>
+  <p class="note" data-e="Memory and CPU were measured on early versions and vary by computer.">記憶體與 CPU 為早期版本實測，會因電腦而異。</p>
+</div></section>
+
+<section class="band tint" id="features"><div class="in">
+  <h2 data-e="Small, with the things you use every day">小歸小，每天會用到的都有</h2>
+  <div class="feat">
+    <div><div class="pic"><div><kbd>Ctrl</kbd><kbd>N</kbd></div><div>2026-12-24-01.txt</div><div>2026-12-24-02.txt</div></div>
+      <h3 data-e="No file name needed">不必先想檔名</h3><p data-e="Ctrl+N creates a dated file right away. Close it without writing anything and it is deleted for you.">按 Ctrl+N 就建立以日期命名的新檔。沒寫內容就關掉，會自動刪除。</p></div>
+    <div><div class="pic"><div class="big" data-e="今天下午三點，<mark>在捷運站出口集合</mark>。記得帶傘。">今天下午三點，<mark>在捷運站出口集合</mark>。記得帶傘。</div></div>
+      <h3 data-e="Double-click that understands Chinese">懂中文的雙擊選詞</h3><p data-e="Selection stops at punctuation, brackets and quotes, not at the end of the line. You can change the stop characters.">遇到標點、括號、引號就停，不會一次選一整行。停止的字元可以自己改。</p></div>
+    <div><div class="pic"><div><span class="tag">UTF-8</span><span class="tag">UTF-16</span><span class="tag">Big5</span></div></div>
+      <h3 data-e="Old files open correctly">打開舊檔不怕亂碼</h3><p data-e="Encoding is detected automatically. Saving keeps the original encoding and line endings.">自動辨識編碼，存檔時保留原本的編碼和換行。</p></div>
+    <div><div class="pic"><div><span data-e="Trip notes.txt">旅行筆記.txt</span><s data-e="Unsaved, backed up">未存檔，已備份</s></div><div><span data-e="Shopping.txt">購物清單.txt</span><s data-e="Saved">已存檔</s></div></div>
+      <h3 data-e="Unsaved work is backed up">還沒存檔也有備份</h3><p data-e="Unsaved changes go to a backup folder with 30 days of history. LightNib also tells you when another program changes your file.">未存檔的內容自動備份，保留 30 天。其他程式改了檔案，也會提醒你重新載入。</p></div>
+    <div><div class="pic"><div><span class="tag" data-e="Open">已開啟</span><span class="tag" data-e="Folder">資料夾</span></div><div><span class="tag" data-e="Recent">最近</span><span class="tag" data-e="Bookmarks">書籤</span></div></div>
+      <h3 data-e="Every file in the sidebar">檔案都在側邊欄</h3><p data-e="Switch between open files, folders, recent files and bookmarks. Drag to reorder.">已開啟、資料夾、最近、書籤四個頁籤，清單可以拖曳排序。</p></div>
+    <div><div class="pic"><div>正體中文　简体中文</div><div>English　日本語　한국어</div><div>Deutsch　Français</div></div>
+      <h3 data-e="7 languages, 6 themes">7 種語言、6 種主題</h3><p data-e="Themes are simple .ini files, so you can change any color.">主題是簡單的 .ini 檔，每個顏色都能自己改。</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="helpers"><div class="in help">
+  <div class="txt">
+    <h2 data-e="Symbols, emoji and your own phrases, one click away">符號、Emoji、<span class="nb">常用句，</span><span class="nb">點一下就插入</span></h2>
+    <p data-e="Helpers are small floating windows. They insert at the cursor and never take focus, so you can keep typing. Put your signature, address or usual replies in the Phrase Box.">小幫手是浮動的小視窗，點一下就插入到游標位置，而且不搶焦點，可以直接繼續打字。詞語盒的內容由你自己建立，適合放簽名、地址、常用回覆。</p>
+    <p><kbd>Alt</kbd> <kbd>1</kbd> <span data-e="Symbols">符號盒</span>　<kbd>Alt</kbd> <kbd>2</kbd> <span data-e="Emoji">Emoji 盒</span>　<kbd>Alt</kbd> <kbd>3</kbd> <span data-e="Phrases">詞語盒</span></p>
+  </div>
+  <div class="try">
+    <label><span data-e="Try it here">在這裡試試看</span><textarea id="pad" rows="3" spellcheck="false"></textarea></label>
+    <div class="box"><div class="tabs" id="tabs"></div><div class="items" id="items"></div></div>
+  </div>
+</div></section>
+
+<section class="band tint"><div class="in">
+  <h2 data-e="Keyboard shortcuts">常用快速鍵</h2>
+  <div class="cols" id="keys"></div>
+  <p class="note" data-e="Press F1 in LightNib for the full guide.">完整說明在程式裡按 F1。</p>
+</div></section>
+
+<section class="band blue" id="download"><div class="in dl">
+  <div>
+    <h2 data-e="Download LightNib">下載 LightNib</h2>
+    <a class="btn gold" href="https://github.com/jiesi99/lightNib/releases/latest" data-e="Get the latest version">到 GitHub 下載最新版</a>
+    <p data-e="Windows 10 / 11, 64-bit. It uses .NET Framework 4.8, which Windows already has.">需要 Windows 10／11 64 位元。使用 Windows 內建的 .NET Framework 4.8，不用另外安裝。</p>
+    <p><a href="https://github.com/jiesi99/lightNib" data-e="View the source code (GPL-3.0)">查看原始碼（GPL-3.0）</a></p>
+  </div>
+  <ol>
+    <li><div><h3 data-e="Download the zip">下載 zip</h3><p data-e="On the release page, choose LightNib-v….zip under Assets.">在發布頁的 Assets 裡，點 LightNib-v 開頭的 zip。</p></div></li>
+    <li><div><h3 data-e="Unzip and run">解壓縮後執行</h3><p data-e="Run LightNib.exe. Settings and notes stay next to it, so the whole folder fits on a USB stick.">執行 LightNib.exe。設定和筆記都放在程式旁邊，整個資料夾可以放進隨身碟帶走。</p></div></li>
+    <li><div><h3 data-e="If Windows shows a blue warning">如果 Windows 跳出藍色警告</h3><p data-e="LightNib is not code-signed yet, so SmartScreen may warn you the first time. Choose 'More info', then 'Run anyway'.">LightNib 目前還沒有數位簽章，第一次執行可能會出現 SmartScreen 提示。按「其他資訊」，再按「仍要執行」。</p></div></li>
+  </ol>
+</div></section>
+
+<section class="band" id="feedback"><div class="in fb">
+  <div>
+    <h2 data-e="Something wrong? Write to me">遇到問題，寫信告訴我</h2>
+    <p data-e="Bugs, questions and ideas are all welcome. Fill in the form and your email app opens with the message ready. Nothing is sent until you press Send there.">錯誤、疑問、想要的功能都可以寫。填好後按「開啟郵件」，會用你的郵件程式帶入內容，由你自己按下寄出。</p>
+    <span class="addr"><span data-e="Feedback email">回饋信箱</span><b id="addr"></b></span>
+    <p class="hint" data-e="A screenshot helps a lot. Attach it in your email app.">有擷圖會更容易找到原因，可以在郵件裡附上。</p>
+    <p class="hint"><span data-e="Have a GitHub account? You can also">有 GitHub 帳號的話，也可以</span> <a href="https://github.com/jiesi99/lightNib/issues" data-e="open an issue">到 Issues 回報</a></p>
+  </div>
+  <form id="form">
+    <label><span data-e="Type">類型</span><select id="f-type"><option value="0" data-e="Something is broken">程式有錯誤</option><option value="1" data-e="A question">使用上的疑問</option><option value="2" data-e="An idea">功能建議</option></select></label>
+    <label><span data-e="Windows version">Windows 版本</span><select id="f-win"><option>Windows 11</option><option>Windows 10</option><option value="?" data-e="Not sure">不確定</option></select></label>
+    <label class="w2"><span data-e="LightNib version">LightNib 版本</span><input id="f-ver" autocomplete="off" maxlength="30"><small data-e="Shown at the bottom right of the window. You can leave this blank.">在視窗右下角可以看到，不知道可以留空。</small></label>
+    <label class="w2"><span data-e="What happened?">發生了什麼事？</span><textarea id="f-text" rows="6" required></textarea><small data-e="What you did, what you expected, and what you saw.">做了什麼操作、原本預期什麼、實際看到什麼。</small></label>
+    <div class="row w2"><button class="btn gold" id="send" data-e="Open email">開啟郵件</button><button class="btn ghost" id="copy" type="button" data-e="Copy the message">複製內容</button></div>
+    <p id="msg" class="w2" role="status"></p>
+  </form>
+</div></section>
+</main>
+
+<footer><div class="in">
+  <div>
+    <h2 data-e="LightNib stays free">LightNib 會一直免費</h2>
+    <p data-e="No ads, no paid edition, no nag screens. If you like it, you can buy me a coffee.">沒有廣告、沒有付費版、不會跳提醒。覺得好用的話，歡迎請我喝杯咖啡。</p>
+    <a class="btn ghost" href="https://ko-fi.com/lightnib" data-e="Support on Ko-fi">在 Ko-fi 贊助</a>
+  </div>
+  <ul>
+    <li><a href="https://github.com/jiesi99/lightNib/releases/latest" data-e="Latest version">最新版本</a></li>
+    <li><a href="https://github.com/jiesi99/lightNib/blob/main/CHANGELOG.md" data-e="Changelog">修改紀錄</a></li>
+    <li><a href="https://github.com/jiesi99/lightNib" data-e="Source code">原始碼</a></li>
+    <li><a href="https://github.com/jiesi99/lightNib#privacy-policy" data-e="Privacy">隱私權</a></li>
+    <li><a href="https://github.com/jiesi99/lightNib#code-signing-policy" data-e="Code signing policy">程式碼簽章政策</a></li>
+    <li><a href="https://github.com/jiesi99/lightNib/blob/main/LICENSE" data-e="License">授權條款</a></li>
+  </ul>
+  <p class="end" data-e="LightNib is released under GPL-3.0. The window at the top is a drawing of the app.">LightNib 以 GPL-3.0 授權釋出。頁首的視窗為介面示意圖。</p>
+</div></footer>
+
+<script>
+{
+// 回饋信箱：把信箱拆成兩段填在這裡，可減少垃圾信程式抓取。
+const MAIL = ['lightnibz', 'gmail.com'];
+
+const $ = i => document.getElementById(i);
+const store = {get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const address = MAIL[0] && MAIL[1] ? MAIL.join('@') : '';
+let en = false;
+const t = (zh, e) => en ? e : zh;
+
+// 六個內建主題的實際色碼（取自 themes/*.ini）
+const KEYS = 'Back EditorText LineNumber CurrentLine Selection Caret Panel Border Text DimText TitleText SidebarBack ItemActive ActiveText Tb Tt'.split(' ');
+const THEMES = {
+  'Dark': '1E1E1E D4D4D4 858585 262628 264F78 AEAFAD 252526 3C3C3C D4D4D4 858585 ECECEC 171718 252938 9DB8F5 1E1E1E D4D4D4',
+  'Light': 'FFFFFF 1F1F1F 9A9A9A F3F6FA ADD6FF 1F1F1F F3F3F3 D0D0D0 1F1F1F 6B6B6B 111111 EBEBEB D6E4F5 0050A0 FFFFFF 1F1F1F',
+  'Midnight': '141B2E 5CAFCF 265B75 18213A 27426D FFD7AE 1A2238 2C3A5C C8E8F9 8A94AD 09B6E1 10172A 24304F 5EC5F0 1A2D44 D6DCEB',
+  'Forest Whisper': 'F3F9E1 2E3A23 6B8E5A E8F1E0 C7E3B1 2E3A23 E5EEDB B8CBA8 30432B 71836A 243B2A DCE8D2 B8D09F 294C2D 294B35 F3F9E1',
+  'Ocean Breeze': 'F0F8FC 203B50 6F9DB5 DDEFF5 B8DFEA 17384F E3F1F6 B8D4E0 29485C 6D8FA1 173B55 DCECF2 B4D9E5 075B7A 123B56 EAF7FB',
+  'Sweet Pink': 'FFF5F8 7A2947 D36B91 FADCE7 F7B7D0 7A2947 FCEAF1 F3C5D7 71334B A77B8D 8D3156 FCEAF2 F5C2D6 A52E61 FDD5E8 8A2A55'};
+const setTheme = name => {
+  THEMES[name].split(' ').forEach((c, i) => $('win').style.setProperty('--' + KEYS[i], '#' + c));
+  for (const b of $('themes').children) b.setAttribute('aria-pressed', b.dataset.k === name);
+};
+$('themes').innerHTML = Object.entries(THEMES).map(([n, c]) => {
+  const v = c.split(' ');
+  return `<button type="button" data-k="${n}"><i style="background:linear-gradient(135deg,#${v[0]} 50%,#${v[13]} 50%)"></i>${n}</button>`;
+}).join('');
+$('themes').onclick = e => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.k); };
+setTheme('Dark');
+
+// 小幫手試用
+const HELP = [
+  {zh:'符號盒', en:'Symbols', items:() => '→ ⇒ ↵ ▲ ▼ ① ② ③ ❶ ❷ ❸ × ÷ ± ≠ ≈ ≤ ≥ ∞ √ 「」 『』 《》 【】'.split(' ')},
+  {zh:'Emoji 盒', en:'Emoji', items:() => '😀 😂 😊 😍 🤔 😎 😭 😴 🥳 👋 👌 👍 👏 🙏 💪 👀 🧑 👶 🤖 👻'.split(' ')},
+  {zh:'詞語盒', en:'Phrases', items:() => en ? ['Best regards,', 'Thanks for your message.', 'I will reply tomorrow.', 'See you then!'] : ['敬祝 順心', '謝謝您的來信。', '明天回覆您。', '到時候見！']}];
+let tab = 0;
+const drawHelp = () => {
+  $('tabs').innerHTML = HELP.map((h, i) => `<button type="button" aria-pressed="${i === tab}">${t(h.zh, h.en)}</button>`).join('');
+  $('items').className = 'items' + (tab === 2 ? ' w' : '');
+  $('items').innerHTML = HELP[tab].items().map(s => `<button type="button">${s}</button>`).join('');
+};
+$('tabs').onclick = e => { const i = [...$('tabs').children].indexOf(e.target); if (i >= 0) { tab = i; drawHelp(); } };
+$('items').onmousedown = e => e.preventDefault(); // 不搶焦點
+$('items').onclick = e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  const p = $('pad'), s = e.target.textContent, a = p.selectionStart, b = p.selectionEnd;
+  if (/^[「『《【]./.test(s)) { // 成對括號：游標放中間，有選取就括起來
+    p.setRangeText(s[0] + p.value.slice(a, b) + s[1], a, b, 'end');
+    p.selectionStart = p.selectionEnd = p.selectionEnd - 1;
+  } else p.setRangeText(s, a, b, 'end');
+};
+const PAD = ['明天的會議改到三點 ', 'The meeting moved to three '];
+
+const SHORT = [
+  ['建立新檔','New file','Ctrl+N'], ['開啟／存檔','Open / Save','Ctrl+O Ctrl+S'],
+  ['在最近兩個檔案之間切換','Switch between the last two files','Ctrl+Tab'], ['搜尋／取代','Find / Replace','Ctrl+F Ctrl+H'],
+  ['往上或往下複製本行','Copy line up or down','Shift+Alt+↑ Shift+Alt+↓'], ['往上或往下移動本行','Move line up or down','Alt+↑ Alt+↓'],
+  ['多游標','Multiple cursors',['Alt+點擊','Alt+Click']], ['自動換行','Word wrap','Alt+Z'],
+  ['顯示或隱藏側邊欄','Show or hide the sidebar','Ctrl+B'], ['偏好設定','Preferences','Ctrl+,']];
+const drawKeys = () => $('keys').innerHTML = SHORT.map(([z, e, k]) =>
+  `<div><span>${t(z, e)}</span><span>${(Array.isArray(k) ? t(...k) : k).split(' ').map(x => `<kbd>${x}</kbd>`).join('')}</span></div>`).join('');
+
+// 語言切換：中文寫在 HTML，英文寫在 data-e
+const nodes = [...document.querySelectorAll('[data-e]')].map(n => [n, n.innerHTML, n.dataset.e]);
+const setLang = v => {
+  const old = PAD[+en]; en = v;
+  document.documentElement.lang = en ? 'en' : 'zh-Hant';
+  for (const [n, z, e] of nodes) n.innerHTML = en ? e : z;
+  $('lang').textContent = en ? '中文' : 'English';
+  $('lang').lang = en ? 'zh-Hant' : 'en';
+  if (!$('pad').value || $('pad').value === old) $('pad').value = PAD[+en];
+  $('addr').textContent = address || t('（信箱尚未設定）', '(address not set yet)');
+  $('msg').textContent = '';
+  drawHelp(); drawKeys();
+};
+$('lang').onclick = () => { setLang(!en); store.set('ln-lang', en ? 'en' : 'zh'); };
+setLang((store.get('ln-lang') || (/^zh/i.test(navigator.language) ? 'zh' : 'en')) === 'en');
+
+// 回饋信：草稿只存在訪客自己的瀏覽器
+const FIELDS = ['f-type', 'f-win', 'f-ver', 'f-text'];
+for (const id of FIELDS) {
+  const v = store.get('ln-' + id);
+  if (v !== null) $(id).value = v;
+  $(id).addEventListener('input', () => store.set('ln-' + id, $(id).value));
+}
+const letter = () => {
+  const label = i => $(i).selectedOptions[0].textContent;
+  return {subject: `[LightNib] ${label('f-type')}`,
+    body: [$('f-text').value.trim(), '', '----', `LightNib: ${$('f-ver').value.trim() || t('未填', 'not given')}`, `Windows: ${label('f-win')}`].join('\r\n')};
+};
+$('form').onsubmit = e => {
+  e.preventDefault();
+  if (!address) { $('msg').textContent = t('回饋信箱還沒設定，暫時無法開啟郵件。', 'The feedback address is not set yet, so email cannot be opened.'); return; }
+  const m = letter();
+  location.href = `mailto:${address}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
+  $('msg').textContent = t('如果郵件程式沒有打開，請按「複製內容」，貼到你的信箱寄出。', 'If no email app opened, copy the message and paste it into your webmail.');
+};
+$('copy').onclick = async () => {
+  if (!$('form').reportValidity()) return;
+  const m = letter();
+  try {
+    await navigator.clipboard.writeText(`${address ? address + '\r\n' : ''}${m.subject}\r\n\r\n${m.body}`);
+    $('msg').textContent = t('已複製，可以貼到你的信箱。', 'Copied. Paste it into your email.');
+  } catch { $('msg').textContent = t('瀏覽器不允許複製，請手動選取文字。', 'Your browser blocked copying. Please select the text yourself.'); }
+};
+}
+</script>
+</body>
+</html>
