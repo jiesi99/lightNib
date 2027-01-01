@@ -53,11 +53,9 @@ namespace LightNib
             {
                 Width = 350, DropDownStyle = ComboBoxStyle.DropDown, FlatStyle = FlatStyle.Flat,
                 BackColor = DarkTheme.InputBack, ForeColor = DarkTheme.Text,
-                AutoCompleteMode = AutoCompleteMode.SuggestAppend, AutoCompleteSource = AutoCompleteSource.ListItems,
             };
-            using (var fonts = new InstalledFontCollection())
-                fontBox.Items.AddRange(fonts.Families.Select(f => f.Name).Where(n => !n.StartsWith("@")).Cast<object>().ToArray());
-            fontBox.Text = working.FontName;
+            fontBox.Text = working.FontName;   // 字型清單等視窗出現後才載入（OnRevealed）
+            fontBox.DropDown += (s, e) => FillFonts(ReadFonts());   // 清單還沒載入就按下拉：當場載入
             fontBox.TextChanged += (s, e) => { if (fontBox.Text.Trim().Length > 0) { working.FontName = fontBox.Text.Trim(); Preview(); } };
             AddRow(grid, L.T("Pref.Font"), fontBox);
 
@@ -112,6 +110,57 @@ namespace LightNib
             cancel.Location = new Point(ClientSize.Width - 16 - cancel.Width, ClientSize.Height - 16 - cancel.Height);
             ok.Location = new Point(cancel.Left - 8 - ok.Width, cancel.Top);
             loading = false;
+        }
+
+        // ───────────── 字型清單 ─────────────
+
+        static string[] fontNames;   // 讀過一次就記住；執行中新安裝的字型，重新啟動後才會出現在清單裡
+        static readonly object fontLock = new object();
+        bool fontsFilled;
+
+        /// <summary>讀取已安裝的字型名稱。字型多的電腦要花一些時間，所以平常在背景執行。</summary>
+        static string[] ReadFonts()
+        {
+            lock (fontLock)
+            {
+                if (fontNames != null) return fontNames;
+                try
+                {
+                    using (var fonts = new InstalledFontCollection())
+                        return fontNames = fonts.Families.Select(f => f.Name).Where(n => !n.StartsWith("@")).ToArray();
+                }
+                catch { return new string[0]; }
+            }
+        }
+
+        protected override void OnRevealed()
+        {
+            base.OnRevealed();
+            System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+            {
+                var names = ReadFonts();
+                try { BeginInvoke((Action)(() => { if (!IsDisposed) FillFonts(names); })); }
+                catch (InvalidOperationException) { }   // 視窗已經關閉
+            });
+        }
+
+        /// <summary>把字型名稱填進選單，並開啟輸入時的自動完成。使用者已經輸入的文字不變。</summary>
+        void FillFonts(string[] names)
+        {
+            if (fontsFilled || names.Length == 0) return;
+            fontsFilled = true;
+            bool was = loading;
+            loading = true;   // 填清單不是使用者改設定，不要觸發預覽
+            fontBox.BeginUpdate();
+            try
+            {
+                fontBox.Items.AddRange(names);
+                // 還沒動過字型欄位：選到目前的字型，打開選單時會停在那裡
+                if (fontBox.Text == original.FontName) fontBox.SelectedIndex = fontBox.FindStringExact(original.FontName);
+                fontBox.AutoCompleteSource = AutoCompleteSource.ListItems;
+                fontBox.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            }
+            finally { fontBox.EndUpdate(); loading = was; }
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)

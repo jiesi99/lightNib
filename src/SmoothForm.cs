@@ -34,11 +34,23 @@ namespace LightNib
                 {
                     PaintAll();
                     // 排在佇列後面：Shown 期間延後執行的排版也做完再顯示
-                    BeginInvoke((Action)(() => { if (cloaked && !IsDisposed) { PaintAll(); try { DwmFlush(); } catch { } Reveal(); } }));
+                    BeginInvoke((Action)(() =>
+                    {
+                        if (IsDisposed) return;
+                        if (cloaked) { PaintAll(); try { DwmFlush(); } catch { } Reveal(); }
+                        OnRevealed();
+                    }));
                 }
-                else revealed = true;
+                else
+                {
+                    revealed = true;
+                    if (!IsDisposed) OnRevealed();
+                }
             }
         }
+
+        /// <summary>視窗已經顯示在畫面上。比較花時間、可以晚一點做的事放這裡，不會拖慢視窗出現。</summary>
+        protected virtual void OnRevealed() { }
 
         protected override void WndProc(ref Message m)
         {
