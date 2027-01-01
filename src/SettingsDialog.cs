@@ -53,11 +53,13 @@ namespace LightNib
             {
                 Width = 350, DropDownStyle = ComboBoxStyle.DropDown, FlatStyle = FlatStyle.Flat,
                 BackColor = DarkTheme.InputBack, ForeColor = DarkTheme.Text,
+                // 顯示之後才設定自動完成會讓選單重建（瞬間消失），所以一開始就設好
+                AutoCompleteMode = AutoCompleteMode.SuggestAppend, AutoCompleteSource = AutoCompleteSource.ListItems,
             };
             fontBox.Text = working.FontName;   // 字型清單等視窗出現後才載入（OnRevealed）
             fontBox.DropDown += (s, e) => FillFonts(ReadFonts());   // 清單還沒載入就按下拉：當場載入
             fontBox.TextChanged += (s, e) => { if (fontBox.Text.Trim().Length > 0) { working.FontName = fontBox.Text.Trim(); Preview(); } };
-            AddRow(grid, L.T("Pref.Font"), fontBox);
+            AddRow(grid, L.T("Pref.Font"), new ComboFrame(fontBox));
 
             sizeBox = MakeNumber(6, 72, (decimal)working.FontSize, 0.5m, 1);
             sizeBox.ValueChanged += (s, e) => { working.FontSize = (float)sizeBox.Value; Preview(); };
@@ -144,23 +146,24 @@ namespace LightNib
             });
         }
 
-        /// <summary>把字型名稱填進選單，並開啟輸入時的自動完成。使用者已經輸入的文字不變。</summary>
+        /// <summary>把字型名稱填進選單。使用者已經輸入的文字不變。</summary>
         void FillFonts(string[] names)
         {
             if (fontsFilled || names.Length == 0) return;
             fontsFilled = true;
             bool was = loading;
             loading = true;   // 填清單不是使用者改設定，不要觸發預覽
-            fontBox.BeginUpdate();
             try
             {
                 fontBox.Items.AddRange(names);
                 // 還沒動過字型欄位：選到目前的字型，打開選單時會停在那裡
-                if (fontBox.Text == original.FontName) fontBox.SelectedIndex = fontBox.FindStringExact(original.FontName);
-                fontBox.AutoCompleteSource = AutoCompleteSource.ListItems;
-                fontBox.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+                if (fontBox.Text == original.FontName)
+                {
+                    fontBox.SelectedIndex = fontBox.FindStringExact(original.FontName);
+                    if (fontBox.Focused) fontBox.SelectAll();   // 維持剛打開時文字全選的樣子，直接打字就能換字型
+                }
             }
-            finally { fontBox.EndUpdate(); loading = was; }
+            finally { loading = was; }
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
@@ -222,6 +225,33 @@ namespace LightNib
             public override string ToString() => Name;
         }
 
+        /// <summary>
+        /// 墊在下拉選單底下、外觀相同的空框。填入大量項目時 Windows 會暫時不畫下拉選單，
+        /// 這時看到的是這個空框，而不是整個選單消失。
+        /// </summary>
+        sealed class ComboFrame : Panel
+        {
+            readonly ComboBox box;
+
+            public ComboFrame(ComboBox box)
+            {
+                this.box = box;
+                BackColor = box.BackColor;
+                Size = box.Size;
+                box.Location = Point.Empty;
+                box.SizeChanged += (s, e) => Size = box.Size;   // 高度跟著字型走
+                Controls.Add(box);
+            }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                base.OnPaint(e);
+                int w = SystemInformation.VerticalScrollBarWidth, x = Width - w / 2 - 1, y = Height / 2;
+                using (var b = new SolidBrush(box.ForeColor))
+                    e.Graphics.FillPolygon(b, new[] { new Point(x - 3, y - 1), new Point(x + 4, y - 1), new Point(x, y + 3) });
+            }
+        }
+
         // ───────────── 版面小工具 ─────────────
 
         internal static void AddRow(TableLayoutPanel grid, string label, Control main, Control extra = null)
@@ -231,8 +261,8 @@ namespace LightNib
             // 標籤填滿整格並垂直置中，和右邊的輸入框對齊
             grid.Controls.Add(new Label
             {
-                Text = label, AutoSize = false, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft,
-                ForeColor = DarkTheme.Text, Margin = new Padding(0, 4, 16, 4), MinimumSize = new Size(0, 28),
+                Text = label, AutoSize = true, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft,   // AutoSize：欄寬跟著最長的標籤，文字不會被截斷
+                ForeColor = DarkTheme.Text, Margin = new Padding(0, 4, 16, 4), MinimumSize = new Size(100, 28),
             }, 0, row);
             main.Margin = new Padding(0, 5, 8, 5);
             main.Anchor = AnchorStyles.Left;
