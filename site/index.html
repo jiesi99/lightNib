@@ -73,10 +73,10 @@ h1{font-size:clamp(44px,5.4vw,72px);margin-bottom:20px}
 .ed span{min-height:32px}.ed .cur span{background:var(--CurrentLine)}
 .ed .cur em{border-right:2px solid var(--Caret);font-style:normal;padding-right:1px}
 .ed mark{background:var(--Selection);color:inherit}
-.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.themes{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
 .themes button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 13px 0 9px;background:#0002;border:1.5px solid #ffffff66;border-radius:8px;font-size:14px;color:#fff}
 .themes button:not([aria-pressed=true]):hover{background:#0004}.themes [aria-pressed=true]{background:#fff;color:#10233b;border-color:#fff}
-.themes i{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid #0004}
+.themes i{flex:none;width:24px;height:24px;border-radius:6px;box-shadow:inset 0 0 0 1px #0003}
 
 /* figures */
 .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
@@ -157,7 +157,7 @@ footer .end{grid-column:1/-1;font-size:14px;margin:0;border-top:1px solid #fffff
 <section class="band hero" id="top"><div class="in">
   <div>
     <h1 data-e="Open it and write">打開就能寫</h1>
-    <p data-e="LightNib is a light, portable plain-text editor for Windows. Unzip it and start typing. Close it, open it again, and your files and cursor positions are where you left them.">LightNib 輕筆是輕巧、免安裝的 Windows 純文字編輯器。解壓縮就能用，關掉再開，上次的檔案和游標位置都還在。</p>
+    <p data-e="LightNib is a light, portable plain-text editor. Unzip it and it is ready to use: easy to type in, comfortable to read, and simple to take with you.">LightNib 輕筆 是輕巧、免安裝的純文字編輯器。解壓縮後直接可用，輕鬆打字、舒適閱讀、便攜又順手！</p>
     <div class="row">
       <a class="btn gold" href="https://github.com/jiesi99/lightNib/releases/latest" data-e="Free download">免費下載</a>
       <a class="btn ghost" href="#feedback" data-e="Send feedback">回報問題</a>
@@ -201,31 +201,31 @@ footer .end{grid-column:1/-1;font-size:14px;margin:0;border-top:1px solid #fffff
     <div><b>0%</b><span data-e="CPU when idle">待機時的 CPU</span></div>
     <div><b data-e="None">完全沒有</b><span data-e="Network connections, telemetry, accounts">連網、回傳資料、註冊帳號</span></div>
   </div>
-  <p class="note" data-e="Memory and CPU were measured on early versions and vary by computer.">記憶體與 CPU 為早期版本實測，會因電腦而異。</p>
+  <p class="note" data-e="Measured memory and CPU use. Results vary by computer.">記憶體與 CPU 實測，會因電腦而異。</p>
 </div></section>
 
 <section class="band tint" id="features"><div class="in">
-  <h2 data-e="Small, with the things you use every day">小歸小，每天會用到的都有</h2>
+  <h2 data-e="Small, with the things you use every day">輕便簡單，個人電腦常備的左右手</h2>
   <div class="feat">
-    <div><div class="pic"><div><kbd>Ctrl</kbd><kbd>N</kbd></div><div>2026-12-24-01.txt</div><div>2026-12-24-02.txt</div></div>
-      <h3 data-e="No file name needed">不必先想檔名</h3><p data-e="Ctrl+N creates a dated file right away. Close it without writing anything and it is deleted for you.">按 Ctrl+N 就建立以日期命名的新檔。沒寫內容就關掉，會自動刪除。</p></div>
-    <div><div class="pic"><div class="big" data-e="今天下午三點，<mark>在捷運站出口集合</mark>。記得帶傘。">今天下午三點，<mark>在捷運站出口集合</mark>。記得帶傘。</div></div>
-      <h3 data-e="Double-click that understands Chinese">懂中文的雙擊選詞</h3><p data-e="Selection stops at punctuation, brackets and quotes, not at the end of the line. You can change the stop characters.">遇到標點、括號、引號就停，不會一次選一整行。停止的字元可以自己改。</p></div>
+    <div><div class="pic"><div><kbd>Ctrl</kbd><kbd>N</kbd></div><div>2027-01-12-01.txt</div><div>2027-12-02-14.txt</div></div>
+      <h3 data-e="No file name needed">懶得想檔名，先開了再說</h3><p data-e="Ctrl+N creates a dated file right away. Close it without writing anything and it is deleted for you.">按 Ctrl+N 就建立以日期命名的新檔。沒寫內容就關掉，會自動刪除。</p></div>
+    <div><div class="pic"><div class="big" data-e="Send <mark>first-draft_v2</mark> to Anna, please.">今天下午三點，<mark>在捷運站出口集合</mark>。記得帶傘。</div></div>
+      <h3 data-e="Flexible double-click selection">懂中文的快速選詞</h3><p data-e="Select exactly the piece you want. Selection stops at spaces, punctuation and brackets, and you choose which characters it stops at.">雙擊選詞，遇到標點、括號、…就停，停止字元可自己設定。編輯選取，得心應手。</p></div>
     <div><div class="pic"><div><span class="tag">UTF-8</span><span class="tag">UTF-16</span><span class="tag">Big5</span></div></div>
-      <h3 data-e="Old files open correctly">打開舊檔不怕亂碼</h3><p data-e="Encoding is detected automatically. Saving keeps the original encoding and line endings.">自動辨識編碼，存檔時保留原本的編碼和換行。</p></div>
+      <h3 data-e="Old files open correctly">識別多種編碼，不怕亂碼來搗蛋</h3><p data-e="Encoding is detected automatically. Saving keeps the original encoding and line endings.">自動辨識編碼，存檔時保留原本的編碼及換行格式。</p></div>
     <div><div class="pic"><div><span data-e="Trip notes.txt">旅行筆記.txt</span><s data-e="Unsaved, backed up">未存檔，已備份</s></div><div><span data-e="Shopping.txt">購物清單.txt</span><s data-e="Saved">已存檔</s></div></div>
       <h3 data-e="Unsaved work is backed up">還沒存檔也有備份</h3><p data-e="Unsaved changes go to a backup folder with 30 days of history. LightNib also tells you when another program changes your file.">未存檔的內容自動備份，保留 30 天。其他程式改了檔案，也會提醒你重新載入。</p></div>
     <div><div class="pic"><div><span class="tag" data-e="Open">已開啟</span><span class="tag" data-e="Folder">資料夾</span></div><div><span class="tag" data-e="Recent">最近</span><span class="tag" data-e="Bookmarks">書籤</span></div></div>
-      <h3 data-e="Every file in the sidebar">檔案都在側邊欄</h3><p data-e="Switch between open files, folders, recent files and bookmarks. Drag to reorder.">已開啟、資料夾、最近、書籤四個頁籤，清單可以拖曳排序。</p></div>
+      <h3 data-e="Every file in the sidebar">多功能的側邊欄，幫助你快速選檔</h3><p data-e="Switch between open files, folders, recent files and bookmarks. Drag to reorder.">已開啟檔案、當前資料夾、最近、書籤，切換四種類型，檔案清單可以隨意拖曳排序。</p></div>
     <div><div class="pic"><div>正體中文　简体中文</div><div>English　日本語　한국어</div><div>Deutsch　Français</div></div>
-      <h3 data-e="7 languages, 6 themes">7 種語言、6 種主題</h3><p data-e="Themes are simple .ini files, so you can change any color.">主題是簡單的 .ini 檔，每個顏色都能自己改。</p></div>
+      <h3 data-e="7 languages, 6 themes">7 種語言、6 種主題</h3><p data-e="Themes are simple .ini files, so you can change any color.">簡單的 .ini 檔就能設定主題，每個顏色都能隨自己的喜好修改。</p></div>
   </div>
 </div></section>
 
 <section class="band" id="helpers"><div class="in help">
   <div class="txt">
     <h2 data-e="Symbols, emoji and your own phrases, one click away">符號、Emoji、<span class="nb">常用句，</span><span class="nb">點一下就插入</span></h2>
-    <p data-e="Helpers are small floating windows. They insert at the cursor and never take focus, so you can keep typing. Put your signature, address or usual replies in the Phrase Box.">小幫手是浮動的小視窗，點一下就插入到游標位置，而且不搶焦點，可以直接繼續打字。詞語盒的內容由你自己建立，適合放簽名、地址、常用回覆。</p>
+    <p data-e="Helpers are small floating windows. They insert at the cursor and never take focus, so you can keep typing. Put your signature, address or usual replies in the Phrase Box.">浮動視窗的小幫手，點一下就插入到編輯區，而且不搶焦點，可以直接繼續打字。詞語盒的內容由你自己建立，適合放簽名、地址、常用回覆。</p>
     <p><kbd>Alt</kbd> <kbd>1</kbd> <span data-e="Symbols">符號盒</span>　<kbd>Alt</kbd> <kbd>2</kbd> <span data-e="Emoji">Emoji 盒</span>　<kbd>Alt</kbd> <kbd>3</kbd> <span data-e="Phrases">詞語盒</span></p>
   </div>
   <div class="try">
